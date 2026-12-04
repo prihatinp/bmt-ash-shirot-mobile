@@ -25,9 +25,10 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Bangun Kerangka Android & Compile APK
+      - name: Siapkan Kerangka Android & Compile APK
         run: |
-          flutter create . --project-name bmt_ash_shirot --org id.bmtashshirot
+          flutter create /tmp/template_app --project-name bmt_ash_shirot --org id.bmtashshirot
+          cp -r /tmp/template_app/android ./android
           flutter pub get
           flutter build apk --release
 
