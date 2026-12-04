@@ -1,0 +1,1 @@
+# bmt-ash-shirot-mobile
