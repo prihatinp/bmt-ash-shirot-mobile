@@ -19,6 +19,7 @@ jobs:
 
       - name: Generate Struktur Modular & Kode Lengkap BMT
         run: |
+          rm -f lib/tabungan_module.dart
           python3 - << 'EOF'
           import os
 
@@ -30,28 +31,25 @@ jobs:
           files["lib/providers/bmt_controller.dart"] = '''import 'package:flutter/material.dart';
 
           class BmtController extends ChangeNotifier {
-            // Data Anggota
             String namaAnggota = "H. Ahmad Fauzi";
             String noAnggota = "BMT-2026-0084";
             String unitKerja = "Anggota Umum / Karyawan";
             String statusKyc = "Terverifikasi";
             String noHp = "0812-8899-4455";
 
-            // Saldo Keuangan
             int saldoTabungan = 4750000;
             int simpananPokok = 500000;
             int saldoDeposito = 0;
 
-            final List> riwayatSimpananPokok = [
+            final List riwayatSimpananPokok = [
               {'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Simpanan Pokok', 'nominal': 'Rp 500.000', 'status': 'Lunas'},
             ];
 
-            final List> daftarDeposito = [];
-            final List> riwayatPenarikan = [];
-            final List> riwayatPindahBuku = [];
+            final List daftarDeposito = [];
+            final List riwayatPenarikan = [];
+            final List riwayatPindahBuku = [];
 
-            // Daftar Pembiayaan Aktif (4 Akad)
-            final List> daftarPembiayaan = [
+            final List daftarPembiayaan = [
               {
                 'id': 'PBY-2026-001',
                 'akad': 'Jual Beli (Murabahah)',
@@ -186,9 +184,9 @@ jobs:
                     ...controller.riwayatSimpananPokok.map((item) => Card(
                           child: ListTile(
                             leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.check_circle, color: Color(0xFF0F6B4E))),
-                            title: Text(item['keterangan']!, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                            title: Text('${item['keterangan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                             subtitle: Text('${item['tanggal']} • ${item['status']}'),
-                            trailing: Text(item['nominal']!, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                            trailing: Text('${item['nominal']}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                           ),
                         )),
                   ],
@@ -293,7 +291,7 @@ jobs:
                             const SizedBox(height: 12),
                             TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penempatan (Rp)', border: OutlineInputBorder())),
                             const SizedBox(height: 12),
-                            DropdownButtonFormField<int>(
+                            DropdownButtonFormField(
                               value: _tenor,
                               decoration: const InputDecoration(labelText: 'Jangka Waktu / Tenor', border: OutlineInputBorder()),
                               items: const [
@@ -301,7 +299,7 @@ jobs:
                                 DropdownMenuItem(value: 6, child: Text('6 Bulan (Nisbah 65:35)')),
                                 DropdownMenuItem(value: 12, child: Text('12 Bulan (Nisbah 70:30)')),
                               ],
-                              onChanged: (v) => setState(() => _tenor = v ?? 3),
+                              onChanged: (v) => setState(() => _tenor = (v as int?) ?? 3),
                             ),
                             const SizedBox(height: 16),
                             SizedBox(
@@ -372,14 +370,14 @@ jobs:
                     const SizedBox(height: 16),
                     TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penarikan (Rp)', border: OutlineInputBorder())),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
+                    DropdownButtonFormField(
                       value: _metode,
                       decoration: const InputDecoration(labelText: 'Metode Pencairan', border: OutlineInputBorder()),
                       items: const [
                         DropdownMenuItem(value: 'Ambil Tunai di Kantor BMT', child: Text('Ambil Tunai di Kantor BMT')),
                         DropdownMenuItem(value: 'Transfer Rekening Bank', child: Text('Transfer Rekening Bank')),
                       ],
-                      onChanged: (v) => setState(() => _metode = v!),
+                      onChanged: (v) => setState(() => _metode = v.toString()),
                     ),
                     const SizedBox(height: 12),
                     TextField(controller: _tujuanCtrl, decoration: const InputDecoration(labelText: 'No. Rekening Bank / Keterangan', border: OutlineInputBorder())),
@@ -407,7 +405,7 @@ jobs:
                     ...widget.controller.riwayatPenarikan.map((r) => Card(
                           child: ListTile(
                             leading: const Icon(Icons.outbox, color: Color(0xFF0F6B4E)),
-                            title: Text(r['nominal']!, style: const TextStyle(fontWeight: FontWeight.bold)),
+                            title: Text('${r['nominal']}', style: const TextStyle(fontWeight: FontWeight.bold)),
                             subtitle: Text('${r['metode']} (${r['tujuan']})\\n${r['tanggal']} • ${r['status']}'),
                             isThreeLine: true,
                           ),
@@ -518,12 +516,11 @@ jobs:
 
             int get _pokok => int.tryParse(_pokokCtrl.text.replaceAll('.', '')) ?? 0;
 
-            // Simulasi Margin / Ujrah / Bagi Hasil Syariah sesuai jenis akad
             int get _estimasiMargin {
-              if (widget.jenisAkad.contains('Qardh')) return 0; // Qardh tanpa tambahan margin (0%)
-              if (widget.jenisAkad.contains('Murabahah')) return (_pokok * 0.01 * _tenor).round(); // 1% flat/bln
-              if (widget.jenisAkad.contains('Mudharabah')) return (_pokok * 0.012 * _tenor).round(); // Proyeksi nisbah
-              return (_pokok * 0.008 * _tenor).round(); // Ujrah Ijarah
+              if (widget.jenisAkad.contains('Qardh')) return 0;
+              if (widget.jenisAkad.contains('Murabahah')) return (_pokok * 0.01 * _tenor).round();
+              if (widget.jenisAkad.contains('Mudharabah')) return (_pokok * 0.012 * _tenor).round();
+              return (_pokok * 0.008 * _tenor).round();
             }
 
             int get _totalKewajiban => _pokok + _estimasiMargin;
@@ -569,7 +566,7 @@ jobs:
                       decoration: const InputDecoration(labelText: 'Nominal Pokok Pengajuan (Rp)', border: OutlineInputBorder()),
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<int>(
+                    DropdownButtonFormField(
                       value: _tenor,
                       decoration: const InputDecoration(labelText: 'Jangka Waktu Angsuran (Tenor)', border: OutlineInputBorder()),
                       items: const [
@@ -578,10 +575,9 @@ jobs:
                         DropdownMenuItem(value: 12, child: Text('12 Bulan')),
                         DropdownMenuItem(value: 24, child: Text('24 Bulan')),
                       ],
-                      onChanged: (v) => setState(() => _tenor = v ?? 6),
+                      onChanged: (v) => setState(() => _tenor = (v as int?) ?? 6),
                     ),
                     const SizedBox(height: 20),
-                    // Kartu Simulasi Angsuran
                     Card(
                       color: const Color(0xFFF9FBF9),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF0F6B4E))),
@@ -668,11 +664,11 @@ jobs:
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(trx['id'], style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                                      Text('${trx['id']}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                         decoration: BoxDecoration(color: const Color(0xFFE6F2EE), borderRadius: BorderRadius.circular(8)),
-                                        child: Text(trx['status'], style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
+                                        child: Text('${trx['status']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
                                       ),
                                     ],
                                   ),
@@ -706,7 +702,7 @@ jobs:
 
           class DetailCicilanScreen extends StatelessWidget {
             final BmtController controller;
-            final Map<String, dynamic> trx;
+            final Map trx;
             const DetailCicilanScreen({super.key, required this.controller, required this.trx});
 
             @override
@@ -722,7 +718,7 @@ jobs:
                   children: [
                     Card(
                       child: ListTile(
-                        title: Text(trx['akad'], style: const TextStyle(fontWeight: FontWeight.bold)),
+                        title: Text('${trx['akad']}', style: const TextStyle(fontWeight: FontWeight.bold)),
                         subtitle: Text('${trx['keperluan']}\\nStatus: ${trx['status']}'),
                         isThreeLine: true,
                       ),
@@ -779,7 +775,6 @@ jobs:
               return ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  // Kartu Anggota Digital BMT
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
@@ -790,11 +785,11 @@ jobs:
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        const Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('KARTU ANGGOTA DIGITAL', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
-                            const Icon(Icons.qr_code_2, color: Colors.white, size: 36),
+                            Text('KARTU ANGGOTA DIGITAL', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
+                            Icon(Icons.qr_code_2, color: Colors.white, size: 36),
                           ],
                         ),
                         const SizedBox(height: 16),
@@ -1006,7 +1001,6 @@ jobs:
                   return ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      // Kartu Ringkasan Saldo
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
@@ -1033,7 +1027,6 @@ jobs:
                         ),
                       ),
                       const SizedBox(height: 16),
-                      // Banner Informasi BMT
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD4AF37))),
