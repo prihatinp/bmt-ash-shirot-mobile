@@ -1,4 +1,3 @@
-
 name: Build APK BMT Ash-Shirot
 
 on:
@@ -22,7 +21,7 @@ jobs:
       - name: Siapkan Aset Logo & Folder Proyek
         run: |
           rm -rf lib/ assets/
-          mkdir -p assets/images lib/providers lib/views/maal lib/views/tabungan lib/views/transaksi lib/views/info lib/views/profile
+          mkdir -p assets/images lib/providers lib/views/maal lib/views/tabungan lib/views/transaksi lib/views/info lib/views/profile lib/views/chat
           cp logo_bmt.png assets/images/logo_bmt.png
           cp logo_yayasan.png assets/images/logo_yayasan.png
 
@@ -56,6 +55,8 @@ jobs:
           import 'package:flutter/material.dart';
 
           class BmtController extends ChangeNotifier {
+            static const String taglineBmt = "Menjaga Amanah Umat, Menguatkan Kemandirian Ekonomi.";
+
             String namaAnggota = "Prihatin Purwadi";
             String noAnggota = "BMT-2026-0084";
             String jabatanUnit = "Section Head - PSP Engineering";
@@ -68,6 +69,29 @@ jobs:
             int simpananWajib = 1200000;
             int saldoDeposito = 0;
             int totalKontribusiZiswaf = 350000;
+
+            final List<dynamic> filosofiLogoItems = [
+              {
+                'judul': 'Bintang Segi Delapan (Rub el Hizb) Berbingkai Ganda',
+                'makna': 'Melambangkan identitas keislaman dan jangkauan manfaat ke delapan penjuru. Bingkai ganda hijau-emas mencerminkan dua pilar utama lembaga: Baitul Maal (sosial/ZISWAF) dan Baitut Tamwil (usaha produktif/simpan-pinjam syariah).',
+              },
+              {
+                'judul': 'Lengkungan Mihrab / Kubah Masjid',
+                'makna': 'Berada di jantung simbol sebagai pusat orientasi spiritual, menegaskan bahwa seluruh aktivitas keuangan dan pengelolaan dana berpijak pada prinsip syariah, kejujuran, serta amanah.',
+              },
+              {
+                'judul': 'Garis Grafik & Panah Menanjak (Emas)',
+                'makna': 'Menembus ke arah kanan atas sebagai representasi pertumbuhan ekonomi anggota yang sehat, peningkatan kesejahteraan umat, dan kemajuan usaha berkelanjutan tanpa riba.',
+              },
+              {
+                'judul': 'Jalur Perspektif Lurus (Ash-Shiroth Al-Mustaqiem)',
+                'makna': 'Bentuk jalan lurus yang mengarah ke dalam gerbang mihrab menggambarkan makna nama lembaga secara harfiah: meniti jalan yang lurus dalam bermuamalah secara halal dan transparan.',
+              },
+              {
+                'judul': 'Perpaduan Warna Hijau Tua & Emas',
+                'makna': 'Hijau tua melambangkan keteduhan, keberkahan, stabilitas, dan pertumbuhan; sedangkan emas melambangkan kemuliaan, kepercayaan (trust), kualitas layanan, dan kemakmuran bersama.',
+              },
+            ];
 
             final List<dynamic> riwayatZiswaf = [
               {'jenis': 'Infak & Sedekah', 'program': 'Jumat Berkah & Santunan Yatim', 'nominal': 150000, 'tanggal': '28 Nov 2026', 'metode': 'Potong Saldo Tabungan'},
@@ -236,6 +260,87 @@ jobs:
               notifikasi.insert(0, {'judul': judul, 'pesan': pesan, 'waktu': 'Baru saja', 'dibaca': false});
             }
 
+            String jawabAiBmt(String pertanyaan) {
+              final q = pertanyaan.toLowerCase().trim();
+
+              if (q.contains('saldo') || q.contains('tabungan') || q.contains('rekening') || q.contains('simpanan saya')) {
+                final totalSimpanan = simpananPokok + simpananWajib;
+                return 'Assalamu\'alaikum $namaAnggota ($noAnggota).\n\n'
+                    'Berikut ringkasan dana Anda saat ini:\n'
+                    '• Saldo Tabungan (Tamwil): ${formatRupiah(saldoTabungan)}\n'
+                    '• Simpanan Pokok & Wajib: ${formatRupiah(totalSimpanan)}\n'
+                    '• Deposito Syariah: ${formatRupiah(saldoDeposito)}\n'
+                    '• Kontribusi ZISWAF (Maal): ${formatRupiah(totalKontribusiZiswaf)}';
+              }
+
+              if (q.contains('deposito') || q.contains('nisbah') || q.contains('bagi hasil')) {
+                return 'Deposito Syariah BMT Ash-Shirot menggunakan akad Mudharabah Mutlaqah (bebas riba):\n\n'
+                    '• Minimal penempatan: Rp 500.000\n'
+                    '• Tenor 3 Bulan: Nisbah 60% Anggota : 40% BMT\n'
+                    '• Tenor 6 Bulan: Nisbah 65% Anggota : 35% BMT\n'
+                    '• Tenor 12 Bulan: Nisbah 70% Anggota : 30% BMT\n\n'
+                    'Anda dapat membukanya langsung melalui menu "Deposito Syariah" di Beranda.';
+              }
+
+              if (q.contains('akad') || q.contains('pinjam') || q.contains('pembiayaan') || q.contains('murabahah') || q.contains('qardh') || q.contains('mudharabah') || q.contains('ijarah')) {
+                return 'BMT Ash-Shirot Al Mustaqiem menyediakan 4 akad pembiayaan syariah:\n\n'
+                    '1. Qardhul Hasan (Hutang Kebajikan): Pinjaman talangan 0% margin/bunga, pengembalian murni sesuai pokok.\n'
+                    '2. Murabahah (Jual Beli): Pengadaan barang/kendaraan dengan harga pokok + margin tetap yang disepakati di awal.\n'
+                    '3. Mudharabah (Modal Usaha): Permodalan usaha UMKM dengan sistem bagi hasil sesuai keuntungan.\n'
+                    '4. Ijarah (Jasa/Sewa): Pembiayaan manfaat jasa pendidikan, kesehatan, atau sewa tempat dengan imbalan ujrah.\n\n'
+                    'Pilih salah satu ikon akad di Beranda untuk melihat simulasi angsuran otomatis.';
+              }
+
+              if (q.contains('angsuran') || q.contains('cicilan') || q.contains('lunas') || q.contains('tagihan')) {
+                if (daftarPembiayaan.isEmpty) {
+                  return 'Saat ini Anda belum memiliki fasilitas pembiayaan aktif.';
+                }
+                final p = daftarPembiayaan.first;
+                return 'Status pembiayaan terbaru Anda (${p['id']}):\n'
+                    '• Akad: ${p['akad']}\n'
+                    '• Keperluan: ${p['keperluan']}\n'
+                    '• Angsuran: ${formatRupiah(p['cicilanPerBulan'])} / bulan\n'
+                    '• Progres: ${p['terbayarBulan']} dari ${p['tenor']} bulan (${p['status']})\n\n'
+                    'Anda bisa membayar cicilan atau mengajukan pelunasan melalui tab "Transaksi".';
+              }
+
+              if (q.contains('zakat') || q.contains('infak') || q.contains('sedekah') || q.contains('wakaf') || q.contains('maal') || q.contains('nisab')) {
+                return 'Dana Baitul Maal dikelola terpisah 100% dari kas bisnis koperasi dan disalurkan untuk beasiswa yatim, santunan dhuafa, serta dana kebajikan:\n\n'
+                    '• Zakat Penghasilan: 2,5% jika penghasilan mencapai nisab (setara Rp 7.140.000/bulan).\n'
+                    '• Infak, Sedekah & Wakaf Tunai: Bebas nominal, dapat memotong langsung saldo tabungan.\n\n'
+                    'Silakan gunakan menu "Kalkulator & Bayar Zakat" atau "Infak & Sedekah" di Beranda.';
+              }
+
+              if (q.contains('simpanan pokok') || q.contains('simpanan wajib') || q.contains('syarat anggota') || q.contains('daftar')) {
+                return 'Ketentuan Simpanan Dasar Anggota BMT Ash-Shirot Al Mustaqiem:\n\n'
+                    '• Simpanan Pokok: Rp 500.000 (dibayarkan 1x saat pendaftaran anggota).\n'
+                    '• Simpanan Wajib: Rp 100.000 (disetorkan rutin setiap bulan).\n'
+                    '• Anggota aktif berhak mendapatkan Sisa Hasil Usaha (SHU) tahunan sesuai partisipasi transaksi.';
+              }
+
+              if (q.contains('filosofi') || q.contains('logo') || q.contains('tagline') || q.contains('arti')) {
+                return 'Tagline BMT Ash-Shiroth Al-Mustaqiem:\n'
+                    '"$taglineBmt"\n\n'
+                    'Simbol logo memadukan Bintang Segi Delapan (pilar Maal & Tamwil), Mihrab (landasan syariah), Panah Emas (pertumbuhan ekonomi halal), dan Jalur Lurus menuju gerbang (Ash-Shiroth Al-Mustaqiem). Detail lengkapnya tersedia di menu Profil > Filosofi Logo.';
+              }
+
+              if (q.contains('rat') || q.contains('jadwal') || q.contains('kantor') || q.contains('admin') || q.contains('kontak')) {
+                return 'Informasi Kelembagaan BMT Ash-Shirot Al Mustaqiem:\n\n'
+                    '• Rapat Anggota Tahunan (RAT) Buku 2026 dijadwalkan pada pekan ketiga Januari 2027.\n'
+                    '• BMT beroperasi di bawah naungan Yayasan Ash-Shirot Al-Mustaqiem.\n'
+                    '• Layanan pencairan tunai dan konsultasi akad dilayani setiap hari kerja pukul 08.00–16.00 WIB.';
+              }
+
+              return 'Terima kasih atas pertanyaan Anda. Saya adalah Asisten Virtual BMT Ash-Shirot Al Mustaqiem.\n\n'
+                  'Saya siap membantu menjelaskan:\n'
+                  '• Cek ringkasan saldo & simpanan Anda\n'
+                  '• Simulasi & syarat 4 akad pembiayaan (Qardh, Murabahah, Mudharabah, Ijarah)\n'
+                  '• Nisbah Deposito Syariah\n'
+                  '• Perhitungan Zakat, Infak & Wakaf (Baitul Maal)\n'
+                  '• Filosofi logo, tagline, dan jadwal RAT\n\n'
+                  'Silakan ketik topik yang ingin Anda tanyakan!';
+            }
+
             bool salurkanZiswaf({
               required String jenis,
               required String program,
@@ -355,6 +460,208 @@ jobs:
                 tambahNotif('Permohonan Pelunasan', 'Pengajuan pelunasan dipercepat untuk $idPembiayaan diterima.');
                 notifyListeners();
               }
+            }
+          }
+          EOF
+
+      - name: Buat Modul Asisten AI BMT (Chatbot Syariah)
+        run: |
+          cat << 'EOF' > lib/views/chat/bmt_chatbot_screen.dart
+          import 'package:flutter/material.dart';
+          import '../../providers/bmt_controller.dart';
+
+          class BmtChatbotScreen extends StatefulWidget {
+            final BmtController controller;
+            const BmtChatbotScreen({super.key, required this.controller});
+
+            @override
+            State<BmtChatbotScreen> createState() => _BmtChatbotScreenState();
+          }
+
+          class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
+            final _msgCtrl = TextEditingController();
+            final _scrollCtrl = ScrollController();
+
+            final List> _messages = [
+              {
+                'sender': 'bot',
+                'text': 'Assalamu\'alaikum warahmatullahi wabarakatuh.\n\nSaya Asisten AI BMT Ash-Shirot Al Mustaqiem ("${BmtController.taglineBmt}"). Ada yang bisa saya bantu seputar simpanan, 4 akad pembiayaan, deposito syariah, atau ZISWAF?',
+                'time': 'Sekarang',
+              },
+            ];
+
+            final List<String> _pertanyaanCepat = [
+              'Cek saldo & simpanan saya',
+              'Apa saja 4 akad pembiayaan?',
+              'Nisbah Deposito Syariah',
+              'Cara hitung & bayar Zakat',
+              'Status angsuran saya',
+              'Filosofi logo & jadwal RAT',
+            ];
+
+            void _kirimPesan(String teks) {
+              final bersih = teks.trim();
+              if (bersih.isEmpty) return;
+
+              final jawaban = widget.controller.jawabAiBmt(bersih);
+              setState(() {
+                _messages.add({'sender': 'user', 'text': bersih, 'time': 'Baru saja'});
+                _messages.add({'sender': 'bot', 'text': jawaban, 'time': 'Baru saja'});
+              });
+              _msgCtrl.clear();
+
+              Future.delayed(const Duration(milliseconds: 100), () {
+                if (_scrollCtrl.hasClients) {
+                  _scrollCtrl.animateTo(
+                    _scrollCtrl.position.maxScrollExtent,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                  );
+                }
+              });
+            }
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                backgroundColor: const Color(0xFFF4F7F5),
+                appBar: AppBar(
+                  title: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                        child: Image.asset('assets/images/logo_bmt.png', height: 26),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Asisten AI BMT Ash-Shirot', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                            Text('Online • Layanan Informasi Syariah', style: TextStyle(fontSize: 11, color: Color(0xFFD4AF37))),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                body: Column(
+                  children: [
+                    Expanded(
+                      child: ListView.builder(
+                        controller: _scrollCtrl,
+                        padding: const EdgeInsets.all(14),
+                        itemCount: _messages.length,
+                        itemBuilder: (context, idx) {
+                          final msg = _messages[idx];
+                          final isUser = msg['sender'] == 'user';
+                          return Align(
+                            alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                              constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.82),
+                              decoration: BoxDecoration(
+                                color: isUser ? const Color(0xFF0F6B4E) : Colors.white,
+                                borderRadius: BorderRadius.only(
+                                  topLeft: const Radius.circular(16),
+                                  topRight: const Radius.circular(16),
+                                  bottomLeft: Radius.circular(isUser ? 16 : 4),
+                                  bottomRight: Radius.circular(isUser ? 4 : 16),
+                                ),
+                                border: isUser ? null : Border.all(color: Colors.black12),
+                                boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 3, offset: Offset(0, 1))],
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (!isUser)
+                                    const Padding(
+                                      padding: EdgeInsets.only(bottom: 4),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(Icons.auto_awesome, size: 13, color: Color(0xFF0F6B4E)),
+                                          SizedBox(width: 4),
+                                          Text('AI BMT Ash-Shirot', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                                        ],
+                                      ),
+                                    ),
+                                  Text(
+                                    msg['text'] ?? '',
+                                    style: TextStyle(
+                                      color: isUser ? Colors.white : Colors.black87,
+                                      fontSize: 13.2,
+                                      height: 1.42,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    Container(
+                      height: 42,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _pertanyaanCepat.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 6),
+                        itemBuilder: (context, idx) {
+                          final q = _pertanyaanCepat[idx];
+                          return ActionChip(
+                            backgroundColor: const Color(0xFFE6F2EE),
+                            side: const BorderSide(color: Color(0xFF0F6B4E), width: 0.7),
+                            label: Text(q, style: const TextStyle(fontSize: 11.5, color: Color(0xFF0F6B4E), fontWeight: FontWeight.w600)),
+                            onPressed: () => _kirimPesan(q),
+                          );
+                        },
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, -1))],
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _msgCtrl,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: _kirimPesan,
+                                decoration: InputDecoration(
+                                  hintText: 'Tulis pertanyaan seputar BMT...',
+                                  hintStyle: const TextStyle(fontSize: 13),
+                                  filled: true,
+                                  fillColor: const Color(0xFFF4F7F5),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            CircleAvatar(
+                              backgroundColor: const Color(0xFF0F6B4E),
+                              radius: 22,
+                              child: IconButton(
+                                icon: const Icon(Icons.send, color: Colors.white, size: 20),
+                                onPressed: () => _kirimPesan(_msgCtrl.text),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
             }
           }
           EOF
@@ -1329,7 +1636,7 @@ jobs:
           }
           EOF
 
-      - name: Buat Modul Katalog Produk & Info BMT
+      - name: Buat Modul Katalog Produk, Filosofi Logo & Info BMT
         run: |
           cat << 'EOF' > lib/views/info/produk_info_screens.dart
           import 'package:flutter/material.dart';
@@ -1412,6 +1719,87 @@ jobs:
                         label: const Text('LANJUTKAN LAYANAN INI', style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
+                  ],
+                ),
+              );
+            }
+          }
+
+          class FilosofiLogoScreen extends StatelessWidget {
+            final BmtController controller;
+            const FilosofiLogoScreen({super.key, required this.controller});
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                appBar: AppBar(title: const Text('Arti & Filosofi Logo BMT')),
+                body: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: const Color(0xFF0F6B4E), width: 1.2),
+                      ),
+                      child: Column(
+                        children: [
+                          Image.asset('assets/images/logo_bmt.png', height: 120),
+                          const SizedBox(height: 12),
+                          const Text('BMT ASH-SHIROTH AL-MUSTAQIEM', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFD4AF37))),
+                            child: const Text(
+                              '"${BmtController.taglineBmt}"',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, fontWeight: FontWeight.w700, color: Color(0xFF0F6B4E)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(color: const Color(0xFF0F6B4E), borderRadius: BorderRadius.circular(14)),
+                      child: const Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Filosofi Utama', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 13.5)),
+                          SizedBox(height: 4),
+                          Text(
+                            'Kemandirian dan pertumbuhan ekonomi umat (panah emas) hanya akan kokoh dan penuh berkah apabila dibangun di atas fondasi nilai-nilai syariah (mihrab) dan ditempuh melalui jalan muamalah yang lurus, jujur, serta amanah.',
+                            style: TextStyle(color: Colors.white, fontSize: 12.5, height: 1.45),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('Makna Setiap Elemen Simbol', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    ...controller.filosofiLogoItems.map((item) => Card(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.auto_awesome, size: 17, color: Color(0xFFD4AF37)),
+                                    const SizedBox(width: 6),
+                                    Expanded(child: Text('${item['judul']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF0F6B4E)))),
+                                  ],
+                                ),
+                                const SizedBox(height: 6),
+                                Text('${item['makna']}', style: const TextStyle(fontSize: 12.5, color: Colors.black87, height: 1.4)),
+                              ],
+                            ),
+                          ),
+                        )),
                   ],
                 ),
               );
@@ -1542,18 +1930,31 @@ jobs:
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.asset('assets/images/logo_yayasan.png', height: 58),
-                            const SizedBox(width: 20),
-                            Image.asset('assets/images/logo_bmt.png', height: 58),
+                            Image.asset('assets/images/logo_yayasan.png', height: 64),
+                            const SizedBox(width: 22),
+                            Image.asset('assets/images/logo_bmt.png', height: 64),
                           ],
                         ),
                         const SizedBox(height: 12),
                         const Text('Yayasan & BMT Ash-Shirot Al-Mustaqiem', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold, fontSize: 14.5)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
+                        const Text(
+                          '"${BmtController.taglineBmt}"',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Color(0xFF0F6B4E), fontStyle: FontStyle.italic, fontWeight: FontWeight.w600, fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
                         const Text(
                           'Sinergi lembaga dakwah, sosial (Baitul Maal), dan keuangan mikro syariah (Baitut Tamwil) untuk kemandirian dan kesejahteraan umat.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.black87, fontSize: 12, height: 1.4),
+                        ),
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF0F6B4E), side: const BorderSide(color: Color(0xFF0F6B4E))),
+                          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FilosofiLogoScreen(controller: widget.controller))),
+                          icon: const Icon(Icons.auto_awesome, size: 16),
+                          label: const Text('Baca Arti & Filosofi Logo', style: TextStyle(fontSize: 12)),
                         ),
                       ],
                     ),
@@ -1574,11 +1975,12 @@ jobs:
           }
           EOF
 
-      - name: Buat Modul Profil & Notifikasi
+      - name: Buat Modul Profil (Dengan Filosofi Logo) & Notifikasi
         run: |
           cat << 'EOF' > lib/views/profile/profile_screen.dart
           import 'package:flutter/material.dart';
           import '../../providers/bmt_controller.dart';
+          import '../info/produk_info_screens.dart';
 
           class ProfileScreen extends StatefulWidget {
             final BmtController controller;
@@ -1666,9 +2068,9 @@ jobs:
                               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
                               child: Row(
                                 children: [
-                                  Image.asset('assets/images/logo_yayasan.png', height: 26),
+                                  Image.asset('assets/images/logo_yayasan.png', height: 28),
                                   const SizedBox(width: 6),
-                                  Image.asset('assets/images/logo_bmt.png', height: 26),
+                                  Image.asset('assets/images/logo_bmt.png', height: 28),
                                 ],
                               ),
                             ),
@@ -1679,11 +2081,12 @@ jobs:
                         const SizedBox(height: 4),
                         Text('ID Anggota: ${widget.controller.noAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
                         const SizedBox(height: 12),
-                        const Text('BMT Ash-Shirot Al Mustaqiem', style: TextStyle(color: Colors.white, fontSize: 12)),
+                        const Text('BMT Ash-Shirot Al Mustaqiem', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                        const Text(BmtController.taglineBmt, style: TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontStyle: FontStyle.italic)),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
                   Card(
                     child: Column(
                       children: [
@@ -1716,7 +2119,48 @@ jobs:
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+                  Card(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFFD4AF37))),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Image.asset('assets/images/logo_bmt.png', height: 42),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Filosofi Logo BMT Ash-Shirot', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F6B4E))),
+                                    Text('"${BmtController.taglineBmt}"', style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: Colors.black87)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 18),
+                          const Text(
+                            'Memadukan Bintang Segi Delapan (pilar Maal & Tamwil), Mihrab (landasan syariah), Panah Emas (pertumbuhan ekonomi halal), dan Jalur Lurus menuju gerbang (Ash-Shiroth Al-Mustaqiem).',
+                            style: TextStyle(fontSize: 12.2, color: Colors.black87, height: 1.4),
+                          ),
+                          const SizedBox(height: 8),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton.icon(
+                              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FilosofiLogoScreen(controller: widget.controller))),
+                              icon: const Icon(Icons.menu_book, size: 16),
+                              label: const Text('Selengkapnya >', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
                   SizedBox(
                     height: 48,
                     child: OutlinedButton.icon(
@@ -1769,6 +2213,7 @@ jobs:
           import 'views/profile/profile_screen.dart';
           import 'views/info/produk_info_screens.dart';
           import 'views/maal/baitul_maal_screens.dart';
+          import 'views/chat/bmt_chatbot_screen.dart';
 
           final BmtController globalBmt = BmtController();
 
@@ -1843,8 +2288,12 @@ jobs:
                           const SizedBox(height: 18),
                           const Text('BMT Ash-Shirot Al Mustaqiem', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                           const SizedBox(height: 4),
-                          const Text('Baitul Maal wat Tamwil • Ekonomi & Sosial Umat', style: TextStyle(fontSize: 12.5, color: Colors.black54)),
-                          const SizedBox(height: 28),
+                          const Text(
+                            '"${BmtController.taglineBmt}"',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 12.2, fontStyle: FontStyle.italic, fontWeight: FontWeight.w600, color: Colors.black87),
+                          ),
+                          const SizedBox(height: 26),
                           TextField(
                             controller: _idController,
                             decoration: InputDecoration(labelText: 'Nomor Anggota / No. HP', prefixIcon: const Icon(Icons.person_outline), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
@@ -1921,6 +2370,15 @@ jobs:
                   ],
                 ),
                 body: pages[_selectedIndex],
+                floatingActionButton: FloatingActionButton.extended(
+                  backgroundColor: const Color(0xFF0F6B4E),
+                  foregroundColor: Colors.white,
+                  icon: const Icon(Icons.smart_toy_outlined, color: Color(0xFFD4AF37)),
+                  label: const Text('Tanya AI BMT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => BmtChatbotScreen(controller: globalBmt)));
+                  },
+                ),
                 bottomNavigationBar: NavigationBar(
                   selectedIndex: _selectedIndex,
                   onDestinationSelected: (idx) => setState(() => _selectedIndex = idx),
@@ -1952,7 +2410,7 @@ jobs:
                 builder: (context, _) {
                   final saldoText = globalBmt.sembunyikanSaldo ? 'Rp •••••••' : globalBmt.formatRupiah(globalBmt.saldoTabungan);
                   return ListView(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
                     children: [
                       Container(
                         padding: const EdgeInsets.all(18),
@@ -2132,9 +2590,9 @@ jobs:
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
                           _menuItem(context, Icons.storefront, 'Katalog\nProduk', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 0)))),
-                          _menuItem(context, Icons.campaign, 'Promo &\nProgram', () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPromoScreen(controller: globalBmt, promo: globalBmt.promoBanner[0])))),
+                          _menuItem(context, Icons.smart_toy, 'Asisten\nAI BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => BmtChatbotScreen(controller: globalBmt)))),
                           _menuItem(context, Icons.article, 'Berita &\nInfo RAT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
-                          _menuItem(context, Icons.support_agent, 'Profil &\nYayasan', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
+                          _menuItem(context, Icons.auto_awesome, 'Filosofi\nLogo BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FilosofiLogoScreen(controller: globalBmt)))),
                         ],
                       ),
                     ],
@@ -2183,7 +2641,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add lib/ pubspec.yaml
-          git diff --staged --quiet || git commit -m "Fix Dart generic types & build BMT Ash-Shirot APK"
+          git diff --staged --quiet || git commit -m "Add official tagline, logo philosophy in profile, and AI BMT Chatbot"
           git push
 
       - name: Siapkan Java 17
@@ -2218,6 +2676,7 @@ jobs:
           '
 
           flutter pub get
+          flutter analyze
           flutter build apk --release
 
       - name: Upload Hasil APK
