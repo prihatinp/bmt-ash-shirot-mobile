@@ -52,14 +52,13 @@ jobs:
       - name: Buat File State Management (41 Peserta TAMROH Trial, Tamwil & Maal)
         run: |
           cat << 'EOF' > lib/providers/bmt_controller.dart
-          import 'dart:core';
           import 'package:flutter/material.dart';
 
           class BmtController extends ChangeNotifier {
             static const String taglineBmt = "Menjaga Amanah Umat, Menguatkan Kemandirian Ekonomi.";
             static const String versiTrial = "v1.0.0-Trial (41 Peserta TAMROH)";
 
-            final databasePesertaTamroh = >[
+            final List databasePesertaTamroh = [
               {'id': '190301', 'nama': 'ABDILAH ADI MARDANI', 'saldo': 8500000, 'masuk': 0},
               {'id': '190304', 'nama': 'AJAT SUDRAJAT', 'saldo': 800000, 'masuk': 0},
               {'id': '190305', 'nama': 'ALI TIYONO', 'saldo': 3500000, 'masuk': 0},
@@ -122,14 +121,14 @@ jobs:
             int totalPesertaTamrohYayasan = 41;
             int totalKontribusiZiswaf = 0;
 
-            final riwayatTamroh = >[];
-            final masukanTrial = >[];
+            final List riwayatTamroh = List.empty(growable: true);
+            final List masukanTrial = List.empty(growable: true);
 
             BmtController() {
               _muatDataPeserta(databasePesertaTamroh.firstWhere((e) => e['id'] == '190338'));
             }
 
-            void _muatDataPeserta(Map<String, dynamic> p) {
+            void _muatDataPeserta(dynamic p) {
               idPesertaTamroh = p['id'].toString();
               namaAnggota = p['nama'].toString();
               noAnggota = "BMT-$idPesertaTamroh";
@@ -200,7 +199,7 @@ jobs:
               notifyListeners();
             }
 
-            final filosofiLogoItems = >[
+            final List filosofiLogoItems = [
               {
                 'judul': 'Bintang Segi Delapan (Rub el Hizb) Berbingkai Ganda',
                 'makna': 'Melambangkan identitas keislaman dan jangkauan manfaat ke delapan penjuru. Bingkai ganda hijau-emas mencerminkan dua pilar utama lembaga: Baitul Maal (sosial/ZISWAF) dan Baitut Tamwil (usaha produktif/simpan-pinjam syariah).',
@@ -223,9 +222,9 @@ jobs:
               },
             ];
 
-            final riwayatZiswaf = >[];
+            final List riwayatZiswaf = List.empty(growable: true);
 
-            final laporanPenyaluranMaal = >[
+            final List laporanPenyaluranMaal = [
               {
                 'judul': 'Beasiswa Pendidikan Anak Yatim & Dhuafa',
                 'tanggal': '01 Des 2026',
@@ -249,7 +248,7 @@ jobs:
               },
             ];
 
-            final promoBanner = >[
+            final List promoBanner = [
               {
                 'judul': 'TAMROH - Tabungan Umroh Berencana',
                 'subjudul': '41 Peserta Aktif Yayasan Ash-Shiroth. Cek saldo & progres umroh Anda!',
@@ -279,7 +278,7 @@ jobs:
               },
             ];
 
-            final katalogProduk = >[
+            final List katalogProduk = [
               {
                 'nama': 'TAMROH (Tabungan Umroh Yayasan & BMT)',
                 'kategori': 'Tamwil (Simpanan Berencana)',
@@ -322,7 +321,7 @@ jobs:
               },
             ];
 
-            final infoBeritaBmt = >[
+            final List infoBeritaBmt = [
               {
                 'judul': 'Uji Coba (Trial) Aplikasi BMT untuk 41 Peserta TAMROH',
                 'tanggal': '06 Des 2026',
@@ -340,17 +339,17 @@ jobs:
               },
             ];
 
-            final notifikasi = >[];
+            final List notifikasi = List.empty(growable: true);
 
-            final riwayatSimpanan = >[
+            final List riwayatSimpanan = [
               {'jenis': 'Simpanan Pokok', 'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Keanggotaan', 'nominal': 500000, 'status': 'Simulasi Trial'},
               {'jenis': 'Simpanan Wajib', 'tanggal': '01 Des 2026', 'keterangan': 'Iuran Wajib Bulanan', 'nominal': 100000, 'status': 'Simulasi Trial'},
             ];
 
-            final daftarDeposito = >[];
-            final riwayatPenarikan = >[];
-            final riwayatPindahBuku = >[];
-            final daftarPembiayaan = >[];
+            final List daftarDeposito = List.empty(growable: true);
+            final List riwayatPenarikan = List.empty(growable: true);
+            final List riwayatPindahBuku = List.empty(growable: true);
+            final List daftarPembiayaan = List.empty(growable: true);
 
             void toggleSaldo() {
               sembunyikanSaldo = !sembunyikanSaldo;
@@ -595,7 +594,7 @@ jobs:
             final _msgCtrl = TextEditingController();
             final _scrollCtrl = ScrollController();
 
-            final _messages = >[];
+            final List _messages = List.empty(growable: true);
 
             @override
             void initState() {
@@ -607,7 +606,7 @@ jobs:
               });
             }
 
-            final _pertanyaanCepat = <String>[
+            final List _pertanyaanCepat = [
               'Cek saldo TAMROH saya',
               'Panduan uji coba (Trial)',
               'Apa saja 4 akad pembiayaan?',
@@ -728,7 +727,7 @@ jobs:
                         itemCount: _pertanyaanCepat.length,
                         separatorBuilder: (_, __) => const SizedBox(width: 6),
                         itemBuilder: (context, idx) {
-                          final q = _pertanyaanCepat[idx];
+                          final q = '${_pertanyaanCepat[idx]}';
                           return ActionChip(
                             backgroundColor: const Color(0xFFE6F2EE),
                             side: const BorderSide(color: Color(0xFF0F6B4E), width: 0.7),
@@ -2900,7 +2899,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add lib/ pubspec.yaml
-          git diff --staged --quiet || git commit -m "Fix List type declaration in bmt_controller.dart"
+          git diff --staged --quiet || git commit -m "Remove angle-bracket generics from List declarations"
           git push
 
       - name: Siapkan Java 17
