@@ -78,11 +78,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('KARTU ANGGOTA DIGITAL', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
-                  Icon(Icons.qr_code_2, color: Colors.white, size: 36),
+                  const Text('KARTU ANGGOTA DIGITAL', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                    child: Row(
+                      children: [
+                        Image.asset('assets/images/logo_yayasan.png', height: 26),
+                        const SizedBox(width: 6),
+                        Image.asset('assets/images/logo_bmt.png', height: 26),
+                      ],
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),

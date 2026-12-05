@@ -8,6 +8,8 @@ environment:
 
 dependencies:
   flutter:
+  assets:
+    - assets/images/
     sdk: flutter
   provider: ^6.1.2
   http: ^1.2.2

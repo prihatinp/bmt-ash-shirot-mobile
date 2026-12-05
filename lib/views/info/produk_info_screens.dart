@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../providers/bmt_controller.dart';
 import '../tabungan/tabungan_screens.dart';
 import '../transaksi/pembiayaan_screens.dart';
+import '../maal/baitul_maal_screens.dart';
 
 void navigasiDariPromo(BuildContext context, BmtController controller, String routeKey) {
   if (routeKey == 'deposito') {
@@ -16,12 +17,14 @@ void navigasiDariPromo(BuildContext context, BmtController controller, String ro
     Navigator.push(context, MaterialPageRoute(builder: (_) => FormAkadScreen(controller: controller, jenisAkad: 'Investasi (Mudharabah)')));
   } else if (routeKey == 'ijarah') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => FormAkadScreen(controller: controller, jenisAkad: 'Jasa (Ijarah)')));
+  } else if (routeKey == 'zakat') {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => ZakatScreen(controller: controller)));
   }
 }
 
 class DetailPromoScreen extends StatelessWidget {
   final BmtController controller;
-  final Map promo;
+  final Map<String, dynamic> promo;
   const DetailPromoScreen({super.key, required this.controller, required this.promo});
 
   @override
@@ -72,7 +75,7 @@ class DetailPromoScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
               onPressed: () => navigasiDariPromo(context, controller, promo['aksiRoute']),
               icon: const Icon(Icons.arrow_forward),
-              label: const Text('AJUKAN PRODUK INI SEKARANG', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text('LANJUTKAN LAYANAN INI', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -111,7 +114,7 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
               children: [
                 Expanded(
                   child: ChoiceChip(
-                    label: const Center(child: Text('Katalog Produk Syariah')),
+                    label: const Center(child: Text('Katalog Produk')),
                     selected: _tabIndex == 0,
                     selectedColor: const Color(0xFF0F6B4E),
                     labelStyle: TextStyle(color: _tabIndex == 0 ? Colors.white : Colors.black87, fontWeight: FontWeight.w600),
@@ -121,7 +124,7 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: ChoiceChip(
-                    label: const Center(child: Text('Info & Berita BMT')),
+                    label: const Center(child: Text('Info & Profil BMT')),
                     selected: _tabIndex == 1,
                     selectedColor: const Color(0xFF0F6B4E),
                     labelStyle: TextStyle(color: _tabIndex == 1 ? Colors.white : Colors.black87, fontWeight: FontWeight.w600),
@@ -145,7 +148,7 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
       itemCount: widget.controller.katalogProduk.length,
       itemBuilder: (context, idx) {
         final item = widget.controller.katalogProduk[idx];
-        final isSimpanan = item['kategori'] == 'Simpanan';
+        final isMaal = item['kategori'].toString().contains('Maal');
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
           child: Padding(
@@ -159,12 +162,12 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: isSimpanan ? const Color(0xFFE6F2EE) : const Color(0xFFFFF8E6),
+                        color: isMaal ? const Color(0xFFFFF8E6) : const Color(0xFFE6F2EE),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        'Produk ${item['kategori']}',
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isSimpanan ? const Color(0xFF0F6B4E) : Colors.brown),
+                        '${item['kategori']}',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: isMaal ? Colors.brown : const Color(0xFF0F6B4E)),
                       ),
                     ),
                     const Icon(Icons.verified, color: Color(0xFF0F6B4E), size: 18),
@@ -182,7 +185,7 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
                     onPressed: () => navigasiDariPromo(context, widget.controller, item['aksiRoute']),
-                    child: const Text('Ajukan / Buka Layanan', style: TextStyle(fontSize: 12)),
+                    child: const Text('Buka Layanan', style: TextStyle(fontSize: 12)),
                   ),
                 ),
               ],
@@ -199,15 +202,24 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: const Color(0xFF0F6B4E), borderRadius: BorderRadius.circular(14)),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF0F6B4E))),
+          child: Column(
             children: [
-              Text('Tentang BMT Ash-Shirot Al Mustaqiem', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 14)),
-              SizedBox(height: 6),
-              Text(
-                'Baitul Maal wat Tamwil (BMT) berbasis syariah untuk mewujudkan kemandirian ekonomi umat melalui penghimpunan simpanan dan pembiayaan produktif bebas riba.',
-                style: TextStyle(color: Colors.white, fontSize: 12.5, height: 1.4),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset('assets/images/logo_yayasan.png', height: 58),
+                  const SizedBox(width: 20),
+                  Image.asset('assets/images/logo_bmt.png', height: 58),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Text('Yayasan & BMT Ash-Shirot Al-Mustaqiem', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold, fontSize: 14.5)),
+              const SizedBox(height: 6),
+              const Text(
+                'Sinergi lembaga dakwah, sosial (Baitul Maal), dan keuangan mikro syariah (Baitut Tamwil) untuk kemandirian dan kesejahteraan umat.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.black87, fontSize: 12, height: 1.4),
               ),
             ],
           ),

@@ -29,7 +29,7 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
 
   String get _penjelasanAkad {
     if (widget.jenisAkad.contains('Qardh')) {
-      return 'Akad Qardh: Pinjaman kebajikan/talangan dana murni tanpa tambahan margin/bunga (pengembalian sesuai pokok).';
+      return 'Akad Qardhul Hasan: Pinjaman kebajikan/talangan dana murni tanpa tambahan margin/bunga (pengembalian sesuai pokok).';
     } else if (widget.jenisAkad.contains('Murabahah')) {
       return 'Akad Murabahah: Pembiayaan jual beli barang dengan harga perolehan ditambah margin keuntungan yang disepakati di awal.';
     } else if (widget.jenisAkad.contains('Mudharabah')) {
@@ -67,16 +67,16 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
             decoration: const InputDecoration(labelText: 'Nominal Pokok Pengajuan (Rp)', border: OutlineInputBorder()),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField(
+          DropdownButtonFormField<int>(
             value: _tenor,
             decoration: const InputDecoration(labelText: 'Jangka Waktu Angsuran (Tenor)', border: OutlineInputBorder()),
-            items: List.of({
-              const DropdownMenuItem(value: 3, child: Text('3 Bulan')),
-              const DropdownMenuItem(value: 6, child: Text('6 Bulan')),
-              const DropdownMenuItem(value: 12, child: Text('12 Bulan')),
-              const DropdownMenuItem(value: 24, child: Text('24 Bulan')),
-            }),
-            onChanged: (v) => setState(() => _tenor = (v as int?) ?? 6),
+            items: const [
+              DropdownMenuItem(value: 3, child: Text('3 Bulan')),
+              DropdownMenuItem(value: 6, child: Text('6 Bulan')),
+              DropdownMenuItem(value: 12, child: Text('12 Bulan')),
+              DropdownMenuItem(value: 24, child: Text('24 Bulan')),
+            ],
+            onChanged: (v) => setState(() => _tenor = v ?? 6),
           ),
           const SizedBox(height: 20),
           Card(
@@ -170,7 +170,7 @@ class _TransaksiListScreenState extends State<TransaksiListScreen> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: List.of({'Semua', 'Aktif', 'Menunggu', 'Lunas'}).map((st) {
+                children: ['Semua', 'Aktif', 'Menunggu', 'Lunas'].map((st) {
                   final aktif = _filterStatus == st;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -234,7 +234,7 @@ class _TransaksiListScreenState extends State<TransaksiListScreen> {
 
 class DetailCicilanScreen extends StatefulWidget {
   final BmtController controller;
-  final Map trx;
+  final Map<String, dynamic> trx;
   const DetailCicilanScreen({super.key, required this.controller, required this.trx});
 
   @override

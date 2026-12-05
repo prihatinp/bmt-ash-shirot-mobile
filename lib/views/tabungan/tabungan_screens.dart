@@ -148,15 +148,15 @@ class _DepositoScreenState extends State<DepositoScreen> {
                   const SizedBox(height: 12),
                   TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penempatan (Rp)', border: OutlineInputBorder())),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField(
+                  DropdownButtonFormField<int>(
                     value: _tenor,
                     decoration: const InputDecoration(labelText: 'Jangka Waktu / Tenor', border: OutlineInputBorder()),
-                    items: List.of({
-                      const DropdownMenuItem(value: 3, child: Text('3 Bulan (Nisbah 60:40)')),
-                      const DropdownMenuItem(value: 6, child: Text('6 Bulan (Nisbah 65:35)')),
-                      const DropdownMenuItem(value: 12, child: Text('12 Bulan (Nisbah 70:30)')),
-                    }),
-                    onChanged: (v) => setState(() => _tenor = (v as int?) ?? 3),
+                    items: const [
+                      DropdownMenuItem(value: 3, child: Text('3 Bulan (Nisbah 60:40)')),
+                      DropdownMenuItem(value: 6, child: Text('6 Bulan (Nisbah 65:35)')),
+                      DropdownMenuItem(value: 12, child: Text('12 Bulan (Nisbah 70:30)')),
+                    ],
+                    onChanged: (v) => setState(() => _tenor = v ?? 3),
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
@@ -227,14 +227,14 @@ class _PenarikanDanaScreenState extends State<PenarikanDanaScreen> {
           const SizedBox(height: 16),
           TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penarikan (Rp)', border: OutlineInputBorder())),
           const SizedBox(height: 12),
-          DropdownButtonFormField(
+          DropdownButtonFormField<String>(
             value: _metode,
             decoration: const InputDecoration(labelText: 'Metode Pencairan', border: OutlineInputBorder()),
-            items: List.of({
-              const DropdownMenuItem(value: 'Ambil Tunai di Kantor BMT', child: Text('Ambil Tunai di Kantor BMT')),
-              const DropdownMenuItem(value: 'Transfer Rekening Bank', child: Text('Transfer Rekening Bank')),
-            }),
-            onChanged: (v) => setState(() => _metode = v.toString()),
+            items: const [
+              DropdownMenuItem(value: 'Ambil Tunai di Kantor BMT', child: Text('Ambil Tunai di Kantor BMT')),
+              DropdownMenuItem(value: 'Transfer Rekening Bank', child: Text('Transfer Rekening Bank')),
+            ],
+            onChanged: (v) => setState(() => _metode = v!),
           ),
           const SizedBox(height: 12),
           TextField(controller: _tujuanCtrl, decoration: const InputDecoration(labelText: 'No. Rekening Bank / Keterangan', border: OutlineInputBorder())),
