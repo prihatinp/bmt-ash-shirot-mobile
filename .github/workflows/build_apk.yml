@@ -52,14 +52,14 @@ jobs:
       - name: Buat File State Management (41 Peserta TAMROH Trial, Tamwil & Maal)
         run: |
           cat << 'EOF' > lib/providers/bmt_controller.dart
+          import 'dart:core';
           import 'package:flutter/material.dart';
 
           class BmtController extends ChangeNotifier {
             static const String taglineBmt = "Menjaga Amanah Umat, Menguatkan Kemandirian Ekonomi.";
             static const String versiTrial = "v1.0.0-Trial (41 Peserta TAMROH)";
 
-            // Daftar 41 Peserta Riil sesuai Laporan Transaksi Tabungan Umroh Yayasan (per 10 Nov 2026)
-            final List> databasePesertaTamroh = [
+            final databasePesertaTamroh = >[
               {'id': '190301', 'nama': 'ABDILAH ADI MARDANI', 'saldo': 8500000, 'masuk': 0},
               {'id': '190304', 'nama': 'AJAT SUDRAJAT', 'saldo': 800000, 'masuk': 0},
               {'id': '190305', 'nama': 'ALI TIYONO', 'saldo': 3500000, 'masuk': 0},
@@ -122,8 +122,8 @@ jobs:
             int totalPesertaTamrohYayasan = 41;
             int totalKontribusiZiswaf = 0;
 
-            final List<dynamic> riwayatTamroh = [];
-            final List<dynamic> masukanTrial = [];
+            final riwayatTamroh = >[];
+            final masukanTrial = >[];
 
             BmtController() {
               _muatDataPeserta(databasePesertaTamroh.firstWhere((e) => e['id'] == '190338'));
@@ -200,7 +200,7 @@ jobs:
               notifyListeners();
             }
 
-            final List<dynamic> filosofiLogoItems = [
+            final filosofiLogoItems = >[
               {
                 'judul': 'Bintang Segi Delapan (Rub el Hizb) Berbingkai Ganda',
                 'makna': 'Melambangkan identitas keislaman dan jangkauan manfaat ke delapan penjuru. Bingkai ganda hijau-emas mencerminkan dua pilar utama lembaga: Baitul Maal (sosial/ZISWAF) dan Baitut Tamwil (usaha produktif/simpan-pinjam syariah).',
@@ -223,9 +223,9 @@ jobs:
               },
             ];
 
-            final List<dynamic> riwayatZiswaf = [];
+            final riwayatZiswaf = >[];
 
-            final List<dynamic> laporanPenyaluranMaal = [
+            final laporanPenyaluranMaal = >[
               {
                 'judul': 'Beasiswa Pendidikan Anak Yatim & Dhuafa',
                 'tanggal': '01 Des 2026',
@@ -249,7 +249,7 @@ jobs:
               },
             ];
 
-            final List<dynamic> promoBanner = [
+            final promoBanner = >[
               {
                 'judul': 'TAMROH - Tabungan Umroh Berencana',
                 'subjudul': '41 Peserta Aktif Yayasan Ash-Shiroth. Cek saldo & progres umroh Anda!',
@@ -279,7 +279,7 @@ jobs:
               },
             ];
 
-            final List<dynamic> katalogProduk = [
+            final katalogProduk = >[
               {
                 'nama': 'TAMROH (Tabungan Umroh Yayasan & BMT)',
                 'kategori': 'Tamwil (Simpanan Berencana)',
@@ -322,7 +322,7 @@ jobs:
               },
             ];
 
-            final List<dynamic> infoBeritaBmt = [
+            final infoBeritaBmt = >[
               {
                 'judul': 'Uji Coba (Trial) Aplikasi BMT untuk 41 Peserta TAMROH',
                 'tanggal': '06 Des 2026',
@@ -340,17 +340,17 @@ jobs:
               },
             ];
 
-            final List<dynamic> notifikasi = [];
+            final notifikasi = >[];
 
-            final List<dynamic> riwayatSimpanan = [
+            final riwayatSimpanan = >[
               {'jenis': 'Simpanan Pokok', 'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Keanggotaan', 'nominal': 500000, 'status': 'Simulasi Trial'},
               {'jenis': 'Simpanan Wajib', 'tanggal': '01 Des 2026', 'keterangan': 'Iuran Wajib Bulanan', 'nominal': 100000, 'status': 'Simulasi Trial'},
             ];
 
-            final List<dynamic> daftarDeposito = [];
-            final List<dynamic> riwayatPenarikan = [];
-            final List<dynamic> riwayatPindahBuku = [];
-            final List<dynamic> daftarPembiayaan = [];
+            final daftarDeposito = >[];
+            final riwayatPenarikan = >[];
+            final riwayatPindahBuku = >[];
+            final daftarPembiayaan = >[];
 
             void toggleSaldo() {
               sembunyikanSaldo = !sembunyikanSaldo;
@@ -407,7 +407,7 @@ jobs:
                     '• ID Peserta Yayasan: $idPesertaTamroh\n'
                     '• Saldo TAMROH Tercatat: ${formatRupiah(saldoTamroh)} ($persen% dari estimasi paket ${formatRupiah(targetPaketUmroh)})\n'
                     '• Total Peserta Aktif Yayasan: $totalPesertaTamrohYayasan jamaah\n\n'
-                    'Jika ada selisih pencatatan pada mode Trial ini, silakan laporkan melalui tombol "Kirim Masukan Trial" di Beranda.';
+                    'Jika ada selisih pencatatan pada mode Trial ini, silakan laporkan melalui tombol "Feedback" di Beranda.';
               }
 
               if (q.contains('trial') || q.contains('uji coba') || q.contains('cara') || q.contains('panduan')) {
@@ -415,7 +415,7 @@ jobs:
                     '1. Pastikan Nama & Saldo TAMROH Anda sesuai laporan 10 Nov 2026.\n'
                     '2. Coba fitur simulasi setoran TAMROH, simulasi 4 akad pembiayaan, dan kalkulator Zakat.\n'
                     '3. Transaksi pada versi Trial ini bersifat simulasi dan tidak mengubah kas riil.\n'
-                    '4. Ketuk "Kirim Masukan Trial" di Beranda jika menemukan kendala atau usulan fitur.';
+                    '4. Ketuk "Feedback" di Beranda jika menemukan kendala atau usulan fitur.';
               }
 
               if (q.contains('deposito') || q.contains('nisbah') || q.contains('bagi hasil')) {
@@ -595,7 +595,7 @@ jobs:
             final _msgCtrl = TextEditingController();
             final _scrollCtrl = ScrollController();
 
-            final List<dynamic> _messages = [];
+            final _messages = >[];
 
             @override
             void initState() {
@@ -607,7 +607,7 @@ jobs:
               });
             }
 
-            final List<String> _pertanyaanCepat = [
+            final _pertanyaanCepat = <String>[
               'Cek saldo TAMROH saya',
               'Panduan uji coba (Trial)',
               'Apa saja 4 akad pembiayaan?',
@@ -1187,7 +1187,7 @@ jobs:
                                 SwitchListTile(
                                   contentPadding: EdgeInsets.zero,
                                   title: const Text('Potong dari Saldo Tabungan BMT', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                                  subtitle: Text('Jika OFF: Setor Tunai / Transfer Admin Umroh'),
+                                  subtitle: const Text('Jika OFF: Setor Tunai / Transfer Admin Umroh'),
                                   value: _potongSaldoTabungan,
                                   onChanged: (v) => setState(() => _potongSaldoTabungan = v),
                                 ),
@@ -2722,7 +2722,7 @@ jobs:
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text('Progres Umroh: $persenText%', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontWeight: FontWeight.bold)),
-                                Text('Data per 10 Nov 2026', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                                const Text('Data per 10 Nov 2026', style: TextStyle(color: Colors.white70, fontSize: 11)),
                               ],
                             ),
                             const Divider(color: Colors.white24, height: 18),
@@ -2900,7 +2900,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add lib/ pubspec.yaml
-          git diff --staged --quiet || git commit -m "Prepare Trial Edition for 41 TAMROH participants"
+          git diff --staged --quiet || git commit -m "Fix List type declaration in bmt_controller.dart"
           git push
 
       - name: Siapkan Java 17
