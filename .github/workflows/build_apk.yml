@@ -482,7 +482,7 @@ jobs:
             final _msgCtrl = TextEditingController();
             final _scrollCtrl = ScrollController();
 
-            final List> _messages = [
+           final List<dynamic> _messages = [
               {
                 'sender': 'bot',
                 'text': 'Assalamu\'alaikum warahmatullahi wabarakatuh.\n\nSaya Asisten AI BMT Ash-Shirot Al Mustaqiem ("${BmtController.taglineBmt}"). Ada yang bisa saya bantu seputar simpanan, 4 akad pembiayaan, deposito syariah, atau ZISWAF?',
