@@ -18,17 +18,14 @@ jobs:
       - name: Ambil Kode Sumber
         uses: actions/checkout@v4
 
-      - name: Siapkan Aset Logo & Generate Kode Lengkap Maal + Tamwil
+      - name: Siapkan Aset Logo & Folder Proyek
         run: |
           rm -rf lib/ assets/
-          mkdir -p assets/images
+          mkdir -p assets/images lib/providers lib/views/maal lib/views/tabungan lib/views/transaksi lib/views/info lib/views/profile
           cp logo_bmt.png assets/images/logo_bmt.png
           cp logo_yayasan.png assets/images/logo_yayasan.png
 
-          python3 - << 'EOF'
-          import os
-
-          # 1. Daftarkan assets/images/ ke pubspec.yaml secara aman
+          python3 -c '
           with open("pubspec.yaml", "r", encoding="utf-8") as f:
               pub = f.read()
           if "assets/images/" not in pub:
@@ -38,13 +35,12 @@ jobs:
                   pub += "\nflutter:\n  assets:\n    - assets/images/\n"
               with open("pubspec.yaml", "w", encoding="utf-8") as f:
                   f.write(pub)
+          '
 
-          files = {}
-
-          # ==========================================
-          # 1. CONTROLLER / STATE MANAGEMENT (MAAL & TAMWIL)
-          # ==========================================
-          files["lib/providers/bmt_controller.dart"] = '''import 'package:flutter/material.dart';
+      - name: Buat File State Management (Maal & Tamwil)
+        run: |
+          cat << 'EOF' > lib/providers/bmt_controller.dart
+          import 'package:flutter/material.dart';
 
           class BmtController extends ChangeNotifier {
             String namaAnggota = "Prihatin Purwadi";
@@ -63,12 +59,12 @@ jobs:
             // Kantong Dana 2: BAITUL MAAL (ZISWAF & Sosial - Terpisah)
             int totalKontribusiZiswaf = 350000;
 
-            final List riwayatZiswaf = List.of({
+            final List> riwayatZiswaf = [
               {'jenis': 'Infak & Sedekah', 'program': 'Jumat Berkah & Santunan Yatim', 'nominal': 150000, 'tanggal': '28 Nov 2026', 'metode': 'Potong Saldo Tabungan'},
               {'jenis': 'Zakat Penghasilan', 'program': 'Zakat Profesi Bulanan (2,5%)', 'nominal': 200000, 'tanggal': '01 Nov 2026', 'metode': 'Transfer Rekening Maal'},
-            });
+            ];
 
-            final List laporanPenyaluranMaal = List.of({
+            final List> laporanPenyaluranMaal = [
               {
                 'judul': 'Beasiswa Pendidikan Anak Yatim & Dhuafa',
                 'tanggal': '01 Des 2026',
@@ -90,16 +86,16 @@ jobs:
                 'penerima': '5 Anggota BMT Terdampak Musibah',
                 'keterangan': 'Dana bergulir sosial 0% margin dari kas Infak/Sedekah.',
               },
-            });
+            ];
 
-            final List promoBanner = List.of({
+            final List> promoBanner = [
               {
                 'judul': 'Deposito Syariah Bagi Hasil 70:30',
                 'subjudul': 'Investasi aman & berkah sesuai prinsip Mudharabah Mutlaqah.',
                 'kategori': 'BAITUT TAMWIL',
                 'warna': 0xFF0F6B4E,
                 'deskripsi': 'Tempatkan dana simpanan berjangka Anda di BMT Ash-Shirot Al Mustaqiem dengan pilihan tenor 3, 6, hingga 12 bulan. Bebas riba dan dikelola pada sektor usaha halal anggota.',
-                'syarat': '1. Anggota aktif BMT terverifikasi KYC.\\n2. Minimal penempatan Rp 500.000.\\n3. Menyetujui akad Mudharabah Mutlaqah.',
+                'syarat': '1. Anggota aktif BMT terverifikasi KYC.\n2. Minimal penempatan Rp 500.000.\n3. Menyetujui akad Mudharabah Mutlaqah.',
                 'aksiRoute': 'deposito',
               },
               {
@@ -108,7 +104,7 @@ jobs:
                 'kategori': 'BAITUL MAAL (ZISWAF)',
                 'warna': 0xFF1B5E20,
                 'deskripsi': 'Salurkan Zakat Penghasilan, Zakat Maal, Infak rutin, dan Wakaf Tunai dengan mudah. Dana Baitul Maal dikelola terpisah dari kas bisnis koperasi dan disalurkan langsung kepada yang berhak.',
-                'syarat': '1. Dapat memotong langsung saldo tabungan atau transfer.\\n2. Bukti setor & laporan penyaluran transparan di aplikasi.',
+                'syarat': '1. Dapat memotong langsung saldo tabungan atau transfer.\n2. Bukti setor & laporan penyaluran transparan di aplikasi.',
                 'aksiRoute': 'zakat',
               },
               {
@@ -117,12 +113,12 @@ jobs:
                 'kategori': 'SOSIAL & TAMWIL',
                 'warna': 0xFF004D40,
                 'deskripsi': 'Fasilitas dana talangan khusus anggota BMT untuk kebutuhan mendesak dengan pengembalian murni sesuai pokok pinjaman.',
-                'syarat': '1. Minimal keanggotaan aktif 3 bulan.\\n2. Tenor pengembalian 3 s.d. 12 bulan.\\n3. Tanpa biaya tambahan margin.',
+                'syarat': '1. Minimal keanggotaan aktif 3 bulan.\n2. Tenor pengembalian 3 s.d. 12 bulan.\n3. Tanpa biaya tambahan margin.',
                 'aksiRoute': 'qardh',
               },
-            });
+            ];
 
-            final List katalogProduk = List.of({
+            final List> katalogProduk = [
               {
                 'nama': 'Simpanan Pokok & Wajib',
                 'kategori': 'Tamwil (Simpanan)',
@@ -163,9 +159,9 @@ jobs:
                 'syarat': 'Terbuka untuk seluruh anggota dan masyarakat umum.',
                 'aksiRoute': 'zakat',
               },
-            });
+            ];
 
-            final List infoBeritaBmt = List.of({
+            final List> infoBeritaBmt = [
               {
                 'judul': 'Sinergi Yayasan & BMT Ash-Shirot Al-Mustaqiem',
                 'tanggal': '05 Des 2026',
@@ -176,24 +172,24 @@ jobs:
                 'tanggal': '02 Des 2026',
                 'isi': 'RAT BMT akan diselenggarakan pada pekan ketiga Januari 2027. Laporan keuangan Tamwil, laporan ZISWAF Maal, dan estimasi SHU dapat dipantau di aplikasi.',
               },
-            });
+            ];
 
-            final List notifikasi = List.of({
+            final List> notifikasi = [
               {'judul': 'Selamat Datang di BMT Mobile', 'pesan': 'Akun anggota BMT Ash-Shirot Al Mustaqiem Anda telah aktif.', 'waktu': 'Hari ini', 'dibaca': false},
               {'judul': 'Laporan Penyaluran Baitul Maal', 'pesan': 'Beasiswa santri & santunan dhuafa bulan ini telah tersalurkan.', 'waktu': 'Kemarin', 'dibaca': true},
-            });
+            ];
 
-            final List riwayatSimpanan = List.of({
+            final List> riwayatSimpanan = [
               {'jenis': 'Simpanan Pokok', 'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Keanggotaan', 'nominal': 500000, 'status': 'Lunas'},
               {'jenis': 'Simpanan Wajib', 'tanggal': '01 Nov 2026', 'keterangan': 'Iuran Wajib Bulan November', 'nominal': 100000, 'status': 'Lunas'},
               {'jenis': 'Simpanan Wajib', 'tanggal': '01 Des 2026', 'keterangan': 'Iuran Wajib Bulan Desember', 'nominal': 100000, 'status': 'Lunas'},
-            });
+            ];
 
-            final List daftarDeposito = List.empty(growable: true);
-            final List riwayatPenarikan = List.empty(growable: true);
-            final List riwayatPindahBuku = List.empty(growable: true);
+            final List> daftarDeposito = [];
+            final List> riwayatPenarikan = [];
+            final List> riwayatPindahBuku = [];
 
-            final List daftarPembiayaan = List.of({
+            final List> daftarPembiayaan = [
               {
                 'id': 'PBY-2026-001',
                 'akad': 'Jual Beli (Murabahah)',
@@ -207,7 +203,7 @@ jobs:
                 'status': 'Aktif Berjalan',
                 'tanggal': '10 Sep 2026',
               }
-            });
+            ];
 
             void toggleSaldo() {
               sembunyikanSaldo = !sembunyikanSaldo;
@@ -221,7 +217,7 @@ jobs:
 
             String formatRupiah(int angka) {
               final str = angka.toString();
-              final reg = RegExp(r'(\\d{1,3})(?=(\\d{3})+(?!\\d))');
+              final reg = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
               return 'Rp ${str.replaceAllMapped(reg, (m) => '${m[1]}.')}';
             }
 
@@ -348,12 +344,12 @@ jobs:
               }
             }
           }
-          '''
+          EOF
 
-          # ==========================================
-          # 2. MODUL BAITUL MAAL (ZAKAT, INFAK, WAKAF & LAPORAN)
-          # ==========================================
-          files["lib/views/maal/baitul_maal_screens.dart"] = '''import 'package:flutter/material.dart';
+      - name: Buat Modul Baitul Maal (ZISWAF)
+        run: |
+          cat << 'EOF' > lib/views/maal/baitul_maal_screens.dart
+          import 'package:flutter/material.dart';
           import '../../providers/bmt_controller.dart';
 
           class ZakatScreen extends StatefulWidget {
@@ -370,7 +366,6 @@ jobs:
             bool _potongSaldo = true;
 
             int get _penghasilan => int.tryParse(_penghasilanCtrl.text.replaceAll('.', '')) ?? 0;
-            // Nisab zakat penghasilan bulanan ~ Rp 7.140.000 (setara 85 gr emas / 12)
             bool get _wajibZakat => _penghasilan >= 7140000;
             int get _nominalZakat => (_penghasilan * 0.025).round();
 
@@ -394,14 +389,14 @@ jobs:
                       ),
                     ),
                     const SizedBox(height: 16),
-                    DropdownButtonFormField(
+                    DropdownButtonFormField<String>(
                       value: _jenisZakat,
                       decoration: const InputDecoration(labelText: 'Jenis Zakat', border: OutlineInputBorder()),
-                      items: List.of({
-                        const DropdownMenuItem(value: 'Zakat Penghasilan (Profesi)', child: Text('Zakat Penghasilan / Profesi (2,5%)')),
-                        const DropdownMenuItem(value: 'Zakat Maal (Tabungan/Emas)', child: Text('Zakat Maal / Harta Simpanan (2,5%)')),
-                      }),
-                      onChanged: (v) => setState(() => _jenisZakat = v.toString()),
+                      items: const [
+                        DropdownMenuItem(value: 'Zakat Penghasilan (Profesi)', child: Text('Zakat Penghasilan / Profesi (2,5%)')),
+                        DropdownMenuItem(value: 'Zakat Maal (Tabungan/Emas)', child: Text('Zakat Maal / Harta Simpanan (2,5%)')),
+                      ],
+                      onChanged: (v) => setState(() => _jenisZakat = v!),
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -498,27 +493,27 @@ jobs:
             Widget build(BuildContext context) {
               final judul = widget.isWakaf ? 'Wakaf Tunai / Produktif' : 'Infak & Sedekah Sosial';
               final opsiProgram = widget.isWakaf
-                  ? List.of({
+                  ? [
                       'Wakaf Tunai Pengembangan Aset Yayasan',
                       'Wakaf Sarana Pendidikan & Dakwah',
                       'Wakaf Modal Bergulir Usaha Dhuafa',
-                    })
-                  : List.of({
+                    ]
+                  : [
                       'Infak Jumat Berkah & Santunan Yatim',
                       'Beasiswa Pendidikan Santri Dhuafa',
                       'Dana Sosial Kesehatan & Kebencanaan',
-                    });
+                    ];
 
               return Scaffold(
                 appBar: AppBar(title: Text(judul)),
                 body: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    DropdownButtonFormField(
+                    DropdownButtonFormField<String>(
                       value: _program,
                       decoration: const InputDecoration(labelText: 'Pilih Program Penyaluran', border: OutlineInputBorder()),
-                      items: opsiProgram.map((p) => DropdownMenuItem(value: p, child: Text(p.toString(), style: const TextStyle(fontSize: 13)))).toList(),
-                      onChanged: (v) => setState(() => _program = v.toString()),
+                      items: opsiProgram.map((p) => DropdownMenuItem(value: p, child: Text(p, style: const TextStyle(fontSize: 13)))).toList(),
+                      onChanged: (v) => setState(() => _program = v!),
                     ),
                     const SizedBox(height: 12),
                     TextField(
@@ -529,7 +524,7 @@ jobs:
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
-                      children: List.of({25000, 50000, 100000, 250000}).map((nom) {
+                      children: [25000, 50000, 100000, 250000].map((nom) {
                         return ActionChip(
                           label: Text(widget.controller.formatRupiah(nom), style: const TextStyle(fontSize: 12)),
                           onPressed: () => setState(() => _nominalCtrl.text = nom.toString()),
@@ -641,12 +636,12 @@ jobs:
               );
             }
           }
-          '''
+          EOF
 
-          # ==========================================
-          # 3. MODUL SIMPANAN & TABUNGAN (TAMWIL)
-          # ==========================================
-          files["lib/views/tabungan/tabungan_screens.dart"] = '''import 'package:flutter/material.dart';
+      - name: Buat Modul Simpanan & Tabungan
+        run: |
+          cat << 'EOF' > lib/views/tabungan/tabungan_screens.dart
+          import 'package:flutter/material.dart';
           import '../../providers/bmt_controller.dart';
 
           class SimpananPokokScreen extends StatelessWidget {
@@ -796,15 +791,15 @@ jobs:
                             const SizedBox(height: 12),
                             TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penempatan (Rp)', border: OutlineInputBorder())),
                             const SizedBox(height: 12),
-                            DropdownButtonFormField(
+                            DropdownButtonFormField<int>(
                               value: _tenor,
                               decoration: const InputDecoration(labelText: 'Jangka Waktu / Tenor', border: OutlineInputBorder()),
-                              items: List.of({
-                                const DropdownMenuItem(value: 3, child: Text('3 Bulan (Nisbah 60:40)')),
-                                const DropdownMenuItem(value: 6, child: Text('6 Bulan (Nisbah 65:35)')),
-                                const DropdownMenuItem(value: 12, child: Text('12 Bulan (Nisbah 70:30)')),
-                              }),
-                              onChanged: (v) => setState(() => _tenor = (v as int?) ?? 3),
+                              items: const [
+                                DropdownMenuItem(value: 3, child: Text('3 Bulan (Nisbah 60:40)')),
+                                DropdownMenuItem(value: 6, child: Text('6 Bulan (Nisbah 65:35)')),
+                                DropdownMenuItem(value: 12, child: Text('12 Bulan (Nisbah 70:30)')),
+                              ],
+                              onChanged: (v) => setState(() => _tenor = v ?? 3),
                             ),
                             const SizedBox(height: 16),
                             SizedBox(
@@ -831,7 +826,7 @@ jobs:
                             child: ListTile(
                               leading: const Icon(Icons.account_balance_wallet, color: Color(0xFF0F6B4E)),
                               title: Text('${d['nominal']} (${d['tenor']})', style: const TextStyle(fontWeight: FontWeight.bold)),
-                              subtitle: Text('Nisbah: ${d['nisbah']}\\n${d['tanggal']} • ${d['status']}'),
+                              subtitle: Text('Nisbah: ${d['nisbah']}\n${d['tanggal']} • ${d['status']}'),
                               isThreeLine: true,
                             ),
                           )),
@@ -875,14 +870,14 @@ jobs:
                     const SizedBox(height: 16),
                     TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penarikan (Rp)', border: OutlineInputBorder())),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField(
+                    DropdownButtonFormField<String>(
                       value: _metode,
                       decoration: const InputDecoration(labelText: 'Metode Pencairan', border: OutlineInputBorder()),
-                      items: List.of({
-                        const DropdownMenuItem(value: 'Ambil Tunai di Kantor BMT', child: Text('Ambil Tunai di Kantor BMT')),
-                        const DropdownMenuItem(value: 'Transfer Rekening Bank', child: Text('Transfer Rekening Bank')),
-                      }),
-                      onChanged: (v) => setState(() => _metode = v.toString()),
+                      items: const [
+                        DropdownMenuItem(value: 'Ambil Tunai di Kantor BMT', child: Text('Ambil Tunai di Kantor BMT')),
+                        DropdownMenuItem(value: 'Transfer Rekening Bank', child: Text('Transfer Rekening Bank')),
+                      ],
+                      onChanged: (v) => setState(() => _metode = v!),
                     ),
                     const SizedBox(height: 12),
                     TextField(controller: _tujuanCtrl, decoration: const InputDecoration(labelText: 'No. Rekening Bank / Keterangan', border: OutlineInputBorder())),
@@ -911,7 +906,7 @@ jobs:
                           child: ListTile(
                             leading: const Icon(Icons.outbox, color: Color(0xFF0F6B4E)),
                             title: Text('${r['nominal']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                            subtitle: Text('${r['metode']} (${r['tujuan']})\\n${r['tanggal']} • ${r['status']}'),
+                            subtitle: Text('${r['metode']} (${r['tujuan']})\n${r['tanggal']} • ${r['status']}'),
                             isThreeLine: true,
                           ),
                         )),
@@ -988,7 +983,7 @@ jobs:
                           child: ListTile(
                             leading: const Icon(Icons.swap_horiz, color: Color(0xFF0F6B4E)),
                             title: Text('${p['nominal']} -> ${p['penerima']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                            subtitle: Text('Catatan: ${p['catatan']}\\n${p['tanggal']} • ${p['status']}'),
+                            subtitle: Text('Catatan: ${p['catatan']}\n${p['tanggal']} • ${p['status']}'),
                             isThreeLine: true,
                           ),
                         )),
@@ -997,12 +992,12 @@ jobs:
               );
             }
           }
-          '''
+          EOF
 
-          # ==========================================
-          # 4. MODUL PEMBIAYAAN 4 AKAD & CICILAN
-          # ==========================================
-          files["lib/views/transaksi/pembiayaan_screens.dart"] = '''import 'package:flutter/material.dart';
+      - name: Buat Modul Pembiayaan 4 Akad
+        run: |
+          cat << 'EOF' > lib/views/transaksi/pembiayaan_screens.dart
+          import 'package:flutter/material.dart';
           import '../../providers/bmt_controller.dart';
 
           class FormAkadScreen extends StatefulWidget {
@@ -1071,16 +1066,16 @@ jobs:
                       decoration: const InputDecoration(labelText: 'Nominal Pokok Pengajuan (Rp)', border: OutlineInputBorder()),
                     ),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField(
+                    DropdownButtonFormField<int>(
                       value: _tenor,
                       decoration: const InputDecoration(labelText: 'Jangka Waktu Angsuran (Tenor)', border: OutlineInputBorder()),
-                      items: List.of({
-                        const DropdownMenuItem(value: 3, child: Text('3 Bulan')),
-                        const DropdownMenuItem(value: 6, child: Text('6 Bulan')),
-                        const DropdownMenuItem(value: 12, child: Text('12 Bulan')),
-                        const DropdownMenuItem(value: 24, child: Text('24 Bulan')),
-                      }),
-                      onChanged: (v) => setState(() => _tenor = (v as int?) ?? 6),
+                      items: const [
+                        DropdownMenuItem(value: 3, child: Text('3 Bulan')),
+                        DropdownMenuItem(value: 6, child: Text('6 Bulan')),
+                        DropdownMenuItem(value: 12, child: Text('12 Bulan')),
+                        DropdownMenuItem(value: 24, child: Text('24 Bulan')),
+                      ],
+                      onChanged: (v) => setState(() => _tenor = v ?? 6),
                     ),
                     const SizedBox(height: 20),
                     Card(
@@ -1174,7 +1169,7 @@ jobs:
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
-                          children: List.of({'Semua', 'Aktif', 'Menunggu', 'Lunas'}).map((st) {
+                          children: ['Semua', 'Aktif', 'Menunggu', 'Lunas'].map((st) {
                             final aktif = _filterStatus == st;
                             return Padding(
                               padding: const EdgeInsets.only(right: 8),
@@ -1238,7 +1233,7 @@ jobs:
 
           class DetailCicilanScreen extends StatefulWidget {
             final BmtController controller;
-            final Map trx;
+            final Map<String, dynamic> trx;
             const DetailCicilanScreen({super.key, required this.controller, required this.trx});
 
             @override
@@ -1260,7 +1255,7 @@ jobs:
                     Card(
                       child: ListTile(
                         title: Text('${widget.trx['akad']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text('${widget.trx['keperluan']}\\nStatus: ${widget.trx['status']}'),
+                        subtitle: Text('${widget.trx['keperluan']}\nStatus: ${widget.trx['status']}'),
                         isThreeLine: true,
                       ),
                     ),
@@ -1319,12 +1314,12 @@ jobs:
               );
             }
           }
-          '''
+          EOF
 
-          # ==========================================
-          # 5. MODUL KATALOG PRODUK, PROMO & INFO BMT
-          # ==========================================
-          files["lib/views/info/produk_info_screens.dart"] = '''import 'package:flutter/material.dart';
+      - name: Buat Modul Katalog Produk & Info BMT
+        run: |
+          cat << 'EOF' > lib/views/info/produk_info_screens.dart
+          import 'package:flutter/material.dart';
           import '../../providers/bmt_controller.dart';
           import '../tabungan/tabungan_screens.dart';
           import '../transaksi/pembiayaan_screens.dart';
@@ -1350,7 +1345,7 @@ jobs:
 
           class DetailPromoScreen extends StatelessWidget {
             final BmtController controller;
-            final Map promo;
+            final Map<String, dynamic> promo;
             const DetailPromoScreen({super.key, required this.controller, required this.promo});
 
             @override
@@ -1556,7 +1551,7 @@ jobs:
                         child: ListTile(
                           leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.article, color: Color(0xFF0F6B4E))),
                           title: Text('${info['judul']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                          subtitle: Text('${info['tanggal']}\\n${info['isi']}', style: const TextStyle(fontSize: 12, height: 1.35)),
+                          subtitle: Text('${info['tanggal']}\n${info['isi']}', style: const TextStyle(fontSize: 12, height: 1.35)),
                           isThreeLine: true,
                         ),
                       )),
@@ -1564,12 +1559,12 @@ jobs:
               );
             }
           }
-          '''
+          EOF
 
-          # ==========================================
-          # 6. MODUL PROFIL (CO-BRANDING LOGO YAYASAN & BMT)
-          # ==========================================
-          files["lib/views/profile/profile_screen.dart"] = '''import 'package:flutter/material.dart';
+      - name: Buat Modul Profil & Notifikasi
+        run: |
+          cat << 'EOF' > lib/views/profile/profile_screen.dart
+          import 'package:flutter/material.dart';
           import '../../providers/bmt_controller.dart';
 
           class ProfileScreen extends StatefulWidget {
@@ -1740,7 +1735,7 @@ jobs:
                       child: ListTile(
                         leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.notifications_active, color: Color(0xFF0F6B4E))),
                         title: Text('${n['judul']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                        subtitle: Text('${n['pesan']}\\n${n['waktu']}'),
+                        subtitle: Text('${n['pesan']}\n${n['waktu']}'),
                         isThreeLine: true,
                       ),
                     );
@@ -1749,12 +1744,12 @@ jobs:
               );
             }
           }
-          '''
+          EOF
 
-          # ==========================================
-          # 7. MAIN.DART UTAMA (CO-BRANDING + TAMWIL + MAAL ZISWAF)
-          # ==========================================
-          files["lib/main.dart"] = '''import 'package:flutter/material.dart';
+      - name: Buat File Utama (main.dart)
+        run: |
+          cat << 'EOF' > lib/main.dart
+          import 'package:flutter/material.dart';
           import 'providers/bmt_controller.dart';
           import 'views/tabungan/tabungan_screens.dart';
           import 'views/transaksi/pembiayaan_screens.dart';
@@ -1790,3 +1785,430 @@ jobs:
                   ),
                 ),
                 home: const LoginScreen(),
+              );
+            }
+          }
+
+          class LoginScreen extends StatefulWidget {
+            const LoginScreen({super.key});
+
+            @override
+            State<LoginScreen> createState() => _LoginScreenState();
+          }
+
+          class _LoginScreenState extends State<LoginScreen> {
+            final _idController = TextEditingController(text: 'BMT-2026-0084');
+            final _passController = TextEditingController(text: '123456');
+
+            @override
+            Widget build(BuildContext context) {
+              return Scaffold(
+                backgroundColor: const Color(0xFFF4F7F5),
+                body: SafeArea(
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 3))],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Image.asset('assets/images/logo_yayasan.png', height: 68),
+                                Container(width: 1.5, height: 50, margin: const EdgeInsets.symmetric(horizontal: 16), color: Colors.black12),
+                                Image.asset('assets/images/logo_bmt.png', height: 68),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          const Text('BMT Ash-Shirot Al Mustaqiem', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                          const SizedBox(height: 4),
+                          const Text('Baitul Maal wat Tamwil • Ekonomi & Sosial Umat', style: TextStyle(fontSize: 12.5, color: Colors.black54)),
+                          const SizedBox(height: 28),
+                          TextField(
+                            controller: _idController,
+                            decoration: InputDecoration(labelText: 'Nomor Anggota / No. HP', prefixIcon: const Icon(Icons.person_outline), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: _passController,
+                            obscureText: true,
+                            decoration: InputDecoration(labelText: 'Kata Sandi / PIN', prefixIcon: const Icon(Icons.lock_outline), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                          ),
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                              onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainScreen())),
+                              child: const Text('MASUK', style: TextStyle(fontWeight: FontWeight.bold)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }
+          }
+
+          class MainScreen extends StatefulWidget {
+            const MainScreen({super.key});
+
+            @override
+            State<MainScreen> createState() => _MainScreenState();
+          }
+
+          class _MainScreenState extends State<MainScreen> {
+            int _selectedIndex = 0;
+
+            @override
+            Widget build(BuildContext context) {
+              final pages = [
+                const HomeScreen(),
+                KatalogProdukInfoScreen(controller: globalBmt),
+                TransaksiListScreen(controller: globalBmt),
+                ProfileScreen(
+                  controller: globalBmt,
+                  onLogout: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
+                ),
+              ];
+
+              return Scaffold(
+                appBar: AppBar(
+                  title: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
+                        child: Image.asset('assets/images/logo_bmt.png', height: 26),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text('BMT Ash-Shirot Al Mustaqiem', style: TextStyle(fontSize: 16), overflow: TextOverflow.ellipsis),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    IconButton(
+                      icon: const Icon(Icons.notifications_none),
+                      onPressed: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => NotifikasiScreen(controller: globalBmt)));
+                      },
+                    ),
+                  ],
+                ),
+                body: pages[_selectedIndex],
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _selectedIndex,
+                  onDestinationSelected: (idx) => setState(() => _selectedIndex = idx),
+                  destinations: const [
+                    NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Beranda'),
+                    NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: 'Produk & Info'),
+                    NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Transaksi'),
+                    NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
+                  ],
+                ),
+              );
+            }
+          }
+
+          class HomeScreen extends StatefulWidget {
+            const HomeScreen({super.key});
+
+            @override
+            State<HomeScreen> createState() => _HomeScreenState();
+          }
+
+          class _HomeScreenState extends State<HomeScreen> {
+            int _promoIndex = 0;
+
+            @override
+            Widget build(BuildContext context) {
+              return ListenableBuilder(
+                listenable: globalBmt,
+                builder: (context, _) {
+                  final saldoText = globalBmt.sembunyikanSaldo ? 'Rp •••••••' : globalBmt.formatRupiah(globalBmt.saldoTabungan);
+                  return ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F6B4E),
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3))],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('Assalamu\'alaikum, ${globalBmt.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(6)),
+                                  child: Text(globalBmt.noAnggota, style: const TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold)),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            const Text('Saldo Tabungan (Baitut Tamwil)', style: TextStyle(color: Colors.white, fontSize: 13)),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(saldoText, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
+                                IconButton(
+                                  icon: Icon(globalBmt.sembunyikanSaldo ? Icons.visibility_off : Icons.visibility, color: Colors.white70),
+                                  onPressed: globalBmt.toggleSaldo,
+                                ),
+                              ],
+                            ),
+                            const Divider(color: Colors.white24, height: 18),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('Pokok & Wajib: ${globalBmt.formatRupiah(globalBmt.simpananPokok + globalBmt.simpananWajib)}', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                                Text('Deposito: ${globalBmt.formatRupiah(globalBmt.saldoDeposito)}', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5, fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            InkWell(
+                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LaporanMaalScreen(controller: globalBmt))),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(10)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Row(
+                                      children: [
+                                        Icon(Icons.volunteer_activism, color: Color(0xFFD4AF37), size: 16),
+                                        SizedBox(width: 6),
+                                        Text('Kontribusi Baitul Maal (ZISWAF):', style: TextStyle(color: Colors.white, fontSize: 11.5)),
+                                      ],
+                                    ),
+                                    Text('${globalBmt.formatRupiah(globalBmt.totalKontribusiZiswaf)} >', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Promo & Program Unggulan', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold)),
+                          GestureDetector(
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt))),
+                            child: const Text('Lihat Semua', style: TextStyle(fontSize: 12, color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold)),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 112,
+                        child: PageView.builder(
+                          itemCount: globalBmt.promoBanner.length,
+                          onPageChanged: (idx) => setState(() => _promoIndex = idx),
+                          itemBuilder: (context, idx) {
+                            final promo = globalBmt.promoBanner[idx];
+                            return GestureDetector(
+                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPromoScreen(controller: globalBmt, promo: promo))),
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 6),
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: Color(promo['warna'] as int),
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: const Color(0xFFD4AF37), width: 1.2),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                          decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(4)),
+                                          child: Text('${promo['kategori']}', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Colors.black87)),
+                                        ),
+                                        const Text('Ketuk Detail >', style: TextStyle(color: Colors.white70, fontSize: 10.5)),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text('${promo['judul']}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                                    const SizedBox(height: 2),
+                                    Text('${promo['subjudul']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(globalBmt.promoBanner.length, (i) {
+                          return Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            width: _promoIndex == i ? 16 : 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: _promoIndex == i ? const Color(0xFF0F6B4E) : Colors.black26,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text('Simpanan & Tabungan (Baitut Tamwil)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _menuItem(context, Icons.savings, 'Simpanan\nPokok', () => Navigator.push(context, MaterialPageRoute(builder: (_) => SimpananPokokScreen(controller: globalBmt)))),
+                          _menuItem(context, Icons.account_balance_wallet, 'Deposito\nSyariah', () => Navigator.push(context, MaterialPageRoute(builder: (_) => DepositoScreen(controller: globalBmt)))),
+                          _menuItem(context, Icons.outbox, 'Penarikan\nDana', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PenarikanDanaScreen(controller: globalBmt)))),
+                          _menuItem(context, Icons.swap_horiz, 'Pindah\nBuku', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PindahBukuScreen(controller: globalBmt)))),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      const Text('Pengajuan Pembiayaan (4 Akad)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _menuItem(context, Icons.handshake, 'Hutang\n(Qardh)', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FormAkadScreen(controller: globalBmt, jenisAkad: 'Hutang (Qardh)')))),
+                          _menuItem(context, Icons.shopping_bag, 'Jual Beli\n(Murabahah)', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FormAkadScreen(controller: globalBmt, jenisAkad: 'Jual Beli (Murabahah)')))),
+                          _menuItem(context, Icons.trending_up, 'Investasi\n(Mudharabah)', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FormAkadScreen(controller: globalBmt, jenisAkad: 'Investasi (Mudharabah)')))),
+                          _menuItem(context, Icons.miscellaneous_services, 'Jasa\n(Ijarah)', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FormAkadScreen(controller: globalBmt, jenisAkad: 'Jasa (Ijarah)')))),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      const Text('Layanan Baitul Maal (ZISWAF & Sosial)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _menuItem(context, Icons.calculate, 'Kalkulator &\nBayar Zakat', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ZakatScreen(controller: globalBmt))), isMaal: true),
+                          _menuItem(context, Icons.volunteer_activism, 'Infak &\nSedekah', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: false))), isMaal: true),
+                          _menuItem(context, Icons.mosque, 'Wakaf\nTunai', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: true))), isMaal: true),
+                          _menuItem(context, Icons.fact_check, 'Laporan\nPenyaluran', () => Navigator.push(context, MaterialPageRoute(builder: (_) => LaporanMaalScreen(controller: globalBmt))), isMaal: true),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      const Text('Informasi & Layanan BMT', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _menuItem(context, Icons.storefront, 'Katalog\nProduk', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 0)))),
+                          _menuItem(context, Icons.campaign, 'Promo &\nProgram', () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPromoScreen(controller: globalBmt, promo: globalBmt.promoBanner[0])))),
+                          _menuItem(context, Icons.article, 'Berita &\nInfo RAT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
+                          _menuItem(context, Icons.support_agent, 'Profil &\nYayasan', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              );
+            }
+
+            Widget _menuItem(BuildContext context, IconData icon, String label, VoidCallback onTap, {bool isMaal = false}) {
+              return InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  width: 76,
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: isMaal ? const Color(0xFFFFF8E6) : const Color(0xFFE6F2EE),
+                          borderRadius: BorderRadius.circular(14),
+                          border: isMaal ? Border.all(color: const Color(0xFFD4AF37)) : null,
+                        ),
+                        child: Icon(icon, color: const Color(0xFF0F6B4E), size: 28),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, height: 1.2)),
+                    ],
+                  ),
+                ),
+              );
+            }
+          }
+          EOF
+
+      - name: Rapikan Indentasi Dart & Simpan ke Repo
+        run: |
+          python3 -c '
+          import glob, textwrap
+          for p in glob.glob("lib/**/*.dart", recursive=True):
+              with open(p, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              with open(p, "w", encoding="utf-8") as f:
+                  f.write(textwrap.dedent(txt).lstrip())
+          '
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add lib/ pubspec.yaml
+          git diff --staged --quiet || git commit -m "Add Baitul Maal (ZISWAF) module & Co-Branding logos"
+          git push
+
+      - name: Siapkan Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Siapkan Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.29.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Siapkan Kerangka Android, Pasang Ikon Launcher & Compile APK
+        run: |
+          flutter create /tmp/template_app --project-name bmt_ash_shirot --org id.bmtashshirot
+          cp -r /tmp/template_app/android ./android
+
+          pip install pillow
+          python3 -c '
+          from PIL import Image
+          import os
+          img = Image.open("assets/images/logo_bmt.png").convert("RGBA")
+          sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
+          for folder, sz in sizes.items():
+              out_dir = f"android/app/src/main/res/{folder}"
+              os.makedirs(out_dir, exist_ok=True)
+              img.resize((sz, sz), Image.LANCZOS).save(f"{out_dir}/ic_launcher.png")
+          print("Ikon Launcher Android berhasil dipasang dari logo_bmt.png!")
+          '
+
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload Hasil APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BMT-Ash-Shirot-Al-Mustaqiem-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
