@@ -3,6 +3,7 @@ import 'providers/bmt_controller.dart';
 import 'views/tabungan/tabungan_screens.dart';
 import 'views/transaksi/pembiayaan_screens.dart';
 import 'views/profile/profile_screen.dart';
+import 'views/info/produk_info_screens.dart';
 
 final BmtController globalBmt = BmtController();
 
@@ -111,6 +112,7 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final pages = List.of({
       const HomeScreen(),
+      KatalogProdukInfoScreen(controller: globalBmt),
       TransaksiListScreen(controller: globalBmt),
       ProfileScreen(
         controller: globalBmt,
@@ -136,6 +138,7 @@ class _MainScreenState extends State<MainScreen> {
         onDestinationSelected: (idx) => setState(() => _selectedIndex = idx),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Beranda'),
+          NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: 'Produk & Info'),
           NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Transaksi'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
         ],
@@ -144,8 +147,15 @@ class _MainScreenState extends State<MainScreen> {
   }
 }
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _promoIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +166,7 @@ class HomeScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Kartu Saldo Utama Hijau Tua Solid (Tegas & Kontras)
+            // Kartu Saldo Utama
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -203,17 +213,77 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            // Slider Informasi & Promo BMT (Geser Horizontal)
+            // Slider Iklan & Promo Produk Kopsyar (Bisa Diketuk)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Promo & Program Unggulan', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold)),
+                GestureDetector(
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt))),
+                  child: const Text('Lihat Semua', style: TextStyle(fontSize: 12, color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             SizedBox(
-              height: 82,
-              child: PageView(
-                children: [
-                  _bannerCard(Icons.campaign, 'Info BMT Ash-Shirot', 'Deposito Syariah kini tersedia dengan nisbah bagi hasil hingga 70:30.'),
-                  _bannerCard(Icons.handshake, 'Pembiayaan Qardh 0% Margin', 'Fasilitas pinjaman kebajikan tanpa tambahan margin untuk anggota aktif.'),
-                ],
+              height: 112,
+              child: PageView.builder(
+                itemCount: globalBmt.promoBanner.length,
+                onPageChanged: (idx) => setState(() => _promoIndex = idx),
+                itemBuilder: (context, idx) {
+                  final promo = globalBmt.promoBanner[idx];
+                  return GestureDetector(
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPromoScreen(controller: globalBmt, promo: promo))),
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Color(promo['warna'] as int),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFD4AF37), width: 1.2),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(4)),
+                                child: Text('${promo['kategori']}', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Colors.black87)),
+                              ),
+                              const Text('Ketuk Detail >', style: TextStyle(color: Colors.white70, fontSize: 10.5)),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text('${promo['judul']}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                          const SizedBox(height: 2),
+                          Text('${promo['subjudul']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(globalBmt.promoBanner.length, (i) {
+                return Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: _promoIndex == i ? 16 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: _promoIndex == i ? const Color(0xFF0F6B4E) : Colors.black26,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 16),
             const Text('Layanan Simpanan & Tabungan', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             Row(
@@ -225,7 +295,7 @@ class HomeScreen extends StatelessWidget {
                 _menuItem(context, Icons.swap_horiz, 'Pindah\nBuku', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PindahBukuScreen(controller: globalBmt)))),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
             const Text('Pengajuan Pembiayaan (4 Akad)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             Row(
@@ -237,34 +307,21 @@ class HomeScreen extends StatelessWidget {
                 _menuItem(context, Icons.miscellaneous_services, 'Jasa\n(Ijarah)', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FormAkadScreen(controller: globalBmt, jenisAkad: 'Jasa (Ijarah)')))),
               ],
             ),
+            const SizedBox(height: 22),
+            const Text('Informasi & Layanan BMT', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _menuItem(context, Icons.storefront, 'Katalog\nProduk', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 0)))),
+                _menuItem(context, Icons.campaign, 'Promo &\nProgram', () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPromoScreen(controller: globalBmt, promo: globalBmt.promoBanner[0])))),
+                _menuItem(context, Icons.article, 'Berita &\nInfo RAT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
+                _menuItem(context, Icons.support_agent, 'Profil &\nKontak BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
+              ],
+            ),
           ],
         );
       },
-    );
-  }
-
-  Widget _bannerCard(IconData icon, String title, String subtitle) {
-    return Container(
-      margin: const EdgeInsets.only(right: 6),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD4AF37))),
-      child: Row(
-        children: [
-          Icon(icon, color: const Color(0xFF0F6B4E), size: 28),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF0F6B4E))),
-                const SizedBox(height: 2),
-                Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Colors.black87)),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 

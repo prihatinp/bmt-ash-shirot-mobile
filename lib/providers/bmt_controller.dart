@@ -13,6 +13,105 @@ class BmtController extends ChangeNotifier {
   int simpananWajib = 1200000;
   int saldoDeposito = 0;
 
+  final List promoBanner = List.of({
+    {
+      'judul': 'Deposito Syariah Bagi Hasil 70:30',
+      'subjudul': 'Investasi aman & berkah sesuai prinsip Mudharabah Mutlaqah.',
+      'kategori': 'PROMO SIMPANAN',
+      'warna': 0xFF0F6B4E,
+      'deskripsi': 'Tempatkan dana simpanan berjangka Anda di BMT Ash-Shirot Al Mustaqiem dengan pilihan tenor 3, 6, hingga 12 bulan. Bebas riba, transparan, dan dikelola pada sektor usaha halal anggota.',
+      'syarat': '1. Anggota aktif BMT terverifikasi KYC.\n2. Minimal penempatan Rp 500.000.\n3. Menyetujui akad Mudharabah Mutlaqah.',
+      'aksiRoute': 'deposito',
+    },
+    {
+      'judul': 'Pembiayaan Qardh 0% Margin',
+      'subjudul': 'Pinjaman kebajikan/talangan darurat tanpa tambahan bunga.',
+      'kategori': 'PROGRAM SOSIAL BMT',
+      'warna': 0xFF1B5E20,
+      'deskripsi': 'Fasilitas dana talangan khusus anggota BMT untuk kebutuhan mendesak (kesehatan, pendidikan, atau musibah) dengan pengembalian murni sesuai pokok pinjaman.',
+      'syarat': '1. Minimal keanggotaan aktif 3 bulan.\n2. Tenor pengembalian 3 s.d. 12 bulan.\n3. Tanpa biaya tambahan margin.',
+      'aksiRoute': 'qardh',
+    },
+    {
+      'judul': 'Kredit Kendaraan & Barang (Murabahah)',
+      'subjudul': 'Margin tetap & transparan sampai lunas tanpa denda berbunga.',
+      'kategori': 'PEMBIAYAAN UNGGULAN',
+      'warna': 0xFF004D40,
+      'deskripsi': 'Wujudkan kebutuhan motor, elektronik, atau peralatan kerja dengan akad jual beli Murabahah. Harga pokok dan margin disepakati di awal sehingga cicilan tetap.',
+      'syarat': '1. Melampirkan rincian objek barang.\n2. Margin ringan 1% flat per bulan.\n3. Bisa pelunasan dipercepat kapan saja.',
+      'aksiRoute': 'murabahah',
+    },
+  });
+
+  final List katalogProduk = List.of({
+    {
+      'nama': 'Simpanan Pokok & Wajib',
+      'kategori': 'Simpanan',
+      'ringkasan': 'Simpanan dasar keanggotaan BMT sebagai bukti kepemilikan bersama.',
+      'detail': 'Simpanan Pokok dibayarkan satu kali saat pendaftaran sebesar Rp 500.000, sedangkan Simpanan Wajib disetorkan rutin setiap bulan sebesar Rp 100.000 dan diperhitungkan dalam pembagian SHU tahunan.',
+      'syarat': 'Otomatis aktif bagi seluruh anggota terdaftar BMT Ash-Shirot Al Mustaqiem.',
+      'aksiRoute': 'simpanan',
+    },
+    {
+      'nama': 'Deposito Syariah Mudharabah',
+      'kategori': 'Simpanan',
+      'ringkasan': 'Simpanan berjangka 3, 6, 12 bulan dengan nisbah hingga 70:30.',
+      'detail': 'Investasi syariah jangka menengah dengan pembagian keuntungan (nisbah) kompetitif: 60:40 (3 bulan), 65:35 (6 bulan), dan 70:30 (12 bulan).',
+      'syarat': 'Minimal penempatan Rp 500.000 melalui aplikasi atau kantor layanan.',
+      'aksiRoute': 'deposito',
+    },
+    {
+      'nama': 'Pembiayaan Jual Beli (Murabahah)',
+      'kategori': 'Pembiayaan',
+      'ringkasan': 'Pengadaan barang/kendaraan dengan margin tetap dan transparan.',
+      'detail': 'BMT membelikan barang yang dibutuhkan anggota kemudian menjualnya kepada anggota sebesar harga perolehan ditambah margin keuntungan yang disepakati bersama.',
+      'syarat': 'Tenor 3–24 bulan, angsuran tetap hingga lunas.',
+      'aksiRoute': 'murabahah',
+    },
+    {
+      'nama': 'Pembiayaan Modal Usaha (Mudharabah)',
+      'kategori': 'Pembiayaan',
+      'ringkasan': 'Permodalan usaha produktif UMKM dengan sistem bagi hasil.',
+      'detail': 'Kerja sama permodalan usaha di mana BMT menyediakan modal dan anggota bertindak sebagai pengelola usaha dengan pembagian keuntungan sesuai nisbah.',
+      'syarat': 'Memiliki usaha produktif berjalan dan rencana penggunaan dana.',
+      'aksiRoute': 'mudharabah',
+    },
+    {
+      'nama': 'Pinjaman Kebajikan (Qardh)',
+      'kategori': 'Pembiayaan',
+      'ringkasan': 'Dana talangan sosial tanpa tambahan margin (0%).',
+      'detail': 'Pinjaman lunak untuk kebutuhan darurat anggota di mana peminjam hanya wajib mengembalikan pokok pinjaman sesuai jangka waktu yang disepakati.',
+      'syarat': 'Anggota aktif dengan simpanan pokok & wajib lancar.',
+      'aksiRoute': 'qardh',
+    },
+    {
+      'nama': 'Pembiayaan Jasa & Sewa (Ijarah)',
+      'kategori': 'Pembiayaan',
+      'ringkasan': 'Pembiayaan biaya pendidikan, kesehatan, dan sewa tempat.',
+      'detail': 'Pembiayaan pemanfaatan jasa atau sewa dengan imbalan (ujrah) yang jelas dan disepakati di muka.',
+      'syarat': 'Melampirkan bukti tagihan jasa/pendidikan/sewa.',
+      'aksiRoute': 'ijarah',
+    },
+  });
+
+  final List infoBeritaBmt = List.of({
+    {
+      'judul': 'Jadwal Rapat Anggota Tahunan (RAT) Buku 2026',
+      'tanggal': '02 Des 2026',
+      'isi': 'RAT BMT Ash-Shirot Al Mustaqiem akan diselenggarakan pada pekan ketiga Januari 2027. Laporan keuangan dan estimasi pembagian SHU dapat diakses melalui aplikasi.',
+    },
+    {
+      'judul': 'Jam Operasional Kantor Layanan BMT',
+      'tanggal': '28 Nov 2026',
+      'isi': 'Kantor Pusat BMT melayani transaksi tunai setiap Senin–Jumat pukul 08.00–16.00 WIB. Transaksi Pindah Buku & Pengajuan Online aktif 24 jam.',
+    },
+    {
+      'judul': 'Transparansi Pengelolaan Dana ZISWAF Anggota',
+      'tanggal': '15 Nov 2026',
+      'isi': 'Penyaluran infak dan dana sosial anggota telah disalurkan untuk beasiswa pendidikan anak anggota dan santunan kesehatan.',
+    },
+  });
+
   final List notifikasi = List.of({
     {'judul': 'Selamat Datang di BMT Mobile', 'pesan': 'Akun anggota BMT Ash-Shirot Al Mustaqiem Anda telah aktif.', 'waktu': 'Hari ini', 'dibaca': false},
     {'judul': 'Nisbah Deposito Syariah', 'pesan': 'Nikmati bagi hasil hingga 70:30 untuk penempatan 12 bulan.', 'waktu': 'Kemarin', 'dibaca': true},
