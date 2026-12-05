@@ -44,8 +44,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _idController = TextEditingController();
-  final _passController = TextEditingController();
+  final _idController = TextEditingController(text: 'BMT-2026-0084');
+  final _passController = TextEditingController(text: '123456');
 
   @override
   Widget build(BuildContext context) {
@@ -59,9 +59,9 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const CircleAvatar(
-                  radius: 42,
+                  radius: 44,
                   backgroundColor: Color(0xFF0F6B4E),
-                  child: Icon(Icons.account_balance, size: 44, color: Color(0xFFD4AF37)),
+                  child: Icon(Icons.account_balance, size: 46, color: Color(0xFFD4AF37)),
                 ),
                 const SizedBox(height: 16),
                 const Text('BMT Ash-Shirot Al Mustaqiem', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
@@ -109,14 +109,14 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
+    final pages = List.of({
       const HomeScreen(),
       TransaksiListScreen(controller: globalBmt),
       ProfileScreen(
         controller: globalBmt,
         onLogout: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
       ),
-    ];
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -125,7 +125,7 @@ class _MainScreenState extends State<MainScreen> {
           IconButton(
             icon: const Icon(Icons.notifications_none),
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Tidak ada notifikasi baru saat ini')));
+              Navigator.push(context, MaterialPageRoute(builder: (_) => NotifikasiScreen(controller: globalBmt)));
             },
           ),
         ],
@@ -152,52 +152,68 @@ class HomeScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: globalBmt,
       builder: (context, _) {
+        final saldoText = globalBmt.sembunyikanSaldo ? 'Rp •••••••' : globalBmt.formatRupiah(globalBmt.saldoTabungan);
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Kartu Saldo Utama Hijau Tua Solid (Tegas & Kontras)
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF0F6B4E), Color(0xFF178F68)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                borderRadius: BorderRadius.circular(16),
+                color: const Color(0xFF0F6B4E),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3))],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Assalamu\'alaikum, ${globalBmt.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
-                  const SizedBox(height: 8),
-                  const Text('Total Saldo Tabungan', style: TextStyle(color: Colors.white, fontSize: 14)),
-                  const SizedBox(height: 4),
-                  Text(globalBmt.formatRupiah(globalBmt.saldoTabungan), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
-                  const Divider(color: Colors.white24, height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Simpanan Pokok: ${globalBmt.formatRupiah(globalBmt.simpananPokok)}', style: const TextStyle(color: Colors.white, fontSize: 12)),
-                      Text('Deposito: ${globalBmt.formatRupiah(globalBmt.saldoDeposito)}', style: const TextStyle(color: Colors.white, fontSize: 12)),
+                      Text('Assalamu\'alaikum, ${globalBmt.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(6)),
+                        child: Text(globalBmt.noAnggota, style: const TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  const Text('Total Saldo Tabungan', style: TextStyle(color: Colors.white, fontSize: 13.5)),
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(saldoText, style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
+                      IconButton(
+                        icon: Icon(globalBmt.sembunyikanSaldo ? Icons.visibility_off : Icons.visibility, color: Colors.white70),
+                        onPressed: globalBmt.toggleSaldo,
+                      ),
+                    ],
+                  ),
+                  const Divider(color: Colors.white24, height: 22),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Pokok & Wajib: ${globalBmt.formatRupiah(globalBmt.simpananPokok + globalBmt.simpananWajib)}', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                      Text('Deposito: ${globalBmt.formatRupiah(globalBmt.saldoDeposito)}', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5, fontWeight: FontWeight.bold)),
                     ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD4AF37))),
-              child: const Row(
+            // Slider Informasi & Promo BMT (Geser Horizontal)
+            SizedBox(
+              height: 82,
+              child: PageView(
                 children: [
-                  Icon(Icons.campaign, color: Color(0xFF0F6B4E)),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Info BMT: Pembukaan Deposito Syariah kini tersedia dengan nisbah bagi hasil hingga 70:30.',
-                      style: TextStyle(fontSize: 12, color: Colors.black87),
-                    ),
-                  ),
+                  _bannerCard(Icons.campaign, 'Info BMT Ash-Shirot', 'Deposito Syariah kini tersedia dengan nisbah bagi hasil hingga 70:30.'),
+                  _bannerCard(Icons.handshake, 'Pembiayaan Qardh 0% Margin', 'Fasilitas pinjaman kebajikan tanpa tambahan margin untuk anggota aktif.'),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             const Text('Layanan Simpanan & Tabungan', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             Row(
@@ -224,6 +240,31 @@ class HomeScreen extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _bannerCard(IconData icon, String title, String subtitle) {
+    return Container(
+      margin: const EdgeInsets.only(right: 6),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD4AF37))),
+      child: Row(
+        children: [
+          Icon(icon, color: const Color(0xFF0F6B4E), size: 28),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5, color: Color(0xFF0F6B4E))),
+                const SizedBox(height: 2),
+                Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: Colors.black87)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

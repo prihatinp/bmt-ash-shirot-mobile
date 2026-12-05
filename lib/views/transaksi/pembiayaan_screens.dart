@@ -70,12 +70,12 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
           DropdownButtonFormField(
             value: _tenor,
             decoration: const InputDecoration(labelText: 'Jangka Waktu Angsuran (Tenor)', border: OutlineInputBorder()),
-            items: const [
-              DropdownMenuItem(value: 3, child: Text('3 Bulan')),
-              DropdownMenuItem(value: 6, child: Text('6 Bulan')),
-              DropdownMenuItem(value: 12, child: Text('12 Bulan')),
-              DropdownMenuItem(value: 24, child: Text('24 Bulan')),
-            ],
+            items: List.of({
+              const DropdownMenuItem(value: 3, child: Text('3 Bulan')),
+              const DropdownMenuItem(value: 6, child: Text('6 Bulan')),
+              const DropdownMenuItem(value: 12, child: Text('12 Bulan')),
+              const DropdownMenuItem(value: 24, child: Text('24 Bulan')),
+            }),
             onChanged: (v) => setState(() => _tenor = (v as int?) ?? 6),
           ),
           const SizedBox(height: 20),
@@ -141,21 +141,52 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
   }
 }
 
-class TransaksiListScreen extends StatelessWidget {
+class TransaksiListScreen extends StatefulWidget {
   final BmtController controller;
   const TransaksiListScreen({super.key, required this.controller});
 
   @override
+  State<TransaksiListScreen> createState() => _TransaksiListScreenState();
+}
+
+class _TransaksiListScreenState extends State<TransaksiListScreen> {
+  String _filterStatus = 'Semua';
+
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: controller,
+      listenable: widget.controller,
       builder: (context, _) {
+        final listFiltered = widget.controller.daftarPembiayaan.where((trx) {
+          if (_filterStatus == 'Semua') return true;
+          return trx['status'].toString().contains(_filterStatus);
+        }).toList();
+
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
             const Text('Daftar Pembiayaan & Angsuran', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.of({'Semua', 'Aktif', 'Menunggu', 'Lunas'}).map((st) {
+                  final aktif = _filterStatus == st;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(st),
+                      selected: aktif,
+                      selectedColor: const Color(0xFF0F6B4E),
+                      labelStyle: TextStyle(color: aktif ? Colors.white : Colors.black87, fontSize: 12),
+                      onSelected: (_) => setState(() => _filterStatus = st),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ),
             const SizedBox(height: 12),
-            ...controller.daftarPembiayaan.map((trx) => Card(
+            ...listFiltered.map((trx) => Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: Padding(
                     padding: const EdgeInsets.all(14),
@@ -176,15 +207,15 @@ class TransaksiListScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text('${trx['akad']} • ${trx['keperluan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                         const SizedBox(height: 4),
-                        Text('Total: ${controller.formatRupiah(trx['total'])} (${trx['tenor']} Bulan)'),
-                        Text('Angsuran: ${controller.formatRupiah(trx['cicilanPerBulan'])}/bln • Terbayar: ${trx['terbayarBulan']}/${trx['tenor']} bln', style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+                        Text('Total: ${widget.controller.formatRupiah(trx['total'])} (${trx['tenor']} Bulan)'),
+                        Text('Angsuran: ${widget.controller.formatRupiah(trx['cicilanPerBulan'])}/bln • Terbayar: ${trx['terbayarBulan']}/${trx['tenor']} bln', style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
                         const SizedBox(height: 10),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
                             OutlinedButton(
                               onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (_) => DetailCicilanScreen(controller: controller, trx: trx)));
+                                Navigator.push(context, MaterialPageRoute(builder: (_) => DetailCicilanScreen(controller: widget.controller, trx: trx)));
                               },
                               child: const Text('Jadwal Cicilan & Pelunasan', style: TextStyle(fontSize: 12)),
                             ),
@@ -201,42 +232,68 @@ class TransaksiListScreen extends StatelessWidget {
   }
 }
 
-class DetailCicilanScreen extends StatelessWidget {
+class DetailCicilanScreen extends StatefulWidget {
   final BmtController controller;
   final Map trx;
   const DetailCicilanScreen({super.key, required this.controller, required this.trx});
 
   @override
+  State<DetailCicilanScreen> createState() => _DetailCicilanScreenState();
+}
+
+class _DetailCicilanScreenState extends State<DetailCicilanScreen> {
+  @override
   Widget build(BuildContext context) {
-    final int tenor = trx['tenor'];
-    final int terbayar = trx['terbayarBulan'];
-    final int cicilan = trx['cicilanPerBulan'];
+    final int tenor = widget.trx['tenor'];
+    final int terbayar = widget.trx['terbayarBulan'];
+    final int cicilan = widget.trx['cicilanPerBulan'];
 
     return Scaffold(
-      appBar: AppBar(title: Text('Rincian ${trx['id']}')),
+      appBar: AppBar(title: Text('Rincian ${widget.trx['id']}')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Card(
             child: ListTile(
-              title: Text('${trx['akad']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('${trx['keperluan']}\nStatus: ${trx['status']}'),
+              title: Text('${widget.trx['akad']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('${widget.trx['keperluan']}\nStatus: ${widget.trx['status']}'),
               isThreeLine: true,
             ),
           ),
           const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black87),
-              onPressed: () {
-                controller.ajukanPelunasan(trx['id']);
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permohonan pelunasan dipercepat dikirim!')));
-              },
-              icon: const Icon(Icons.verified),
-              label: const Text('AJUKAN PELUNASAN DIPERCEPAT', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
+                  onPressed: terbayar < tenor
+                      ? () {
+                          if (widget.controller.bayarSatuCicilan(widget.trx['id'])) {
+                            setState(() {});
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('1 Angsuran berhasil dibayar dari saldo tabungan!')));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan tidak mencukupi!')));
+                          }
+                        }
+                      : null,
+                  icon: const Icon(Icons.payment, size: 18),
+                  label: const Text('BAYAR 1 CICILAN', style: TextStyle(fontSize: 12)),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black87),
+                  onPressed: () {
+                    widget.controller.ajukanPelunasan(widget.trx['id']);
+                    setState(() {});
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permohonan pelunasan dipercepat dikirim!')));
+                  },
+                  icon: const Icon(Icons.verified, size: 18),
+                  label: const Text('LUNASI SEMUA', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           const Text('Jadwal Angsuran Bulanan', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
@@ -249,7 +306,7 @@ class DetailCicilanScreen extends StatelessWidget {
                 leading: Icon(lunas ? Icons.check_circle : Icons.schedule, color: lunas ? const Color(0xFF0F6B4E) : Colors.orange),
                 title: Text('Angsuran Bulan ke-$bulanKe'),
                 subtitle: Text(lunas ? 'Status: Lunas Terbayar' : 'Status: Belum Jatuh Tempo'),
-                trailing: Text(controller.formatRupiah(cicilan), style: const TextStyle(fontWeight: FontWeight.bold)),
+                trailing: Text(widget.controller.formatRupiah(cicilan), style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             );
           }),
