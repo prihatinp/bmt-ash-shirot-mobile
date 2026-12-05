@@ -234,7 +234,7 @@ class _TransaksiListScreenState extends State<TransaksiListScreen> {
 
 class DetailCicilanScreen extends StatefulWidget {
   final BmtController controller;
-  final Map<String, dynamic> trx;
+  final dynamic trx;
   const DetailCicilanScreen({super.key, required this.controller, required this.trx});
 
   @override
@@ -244,9 +244,9 @@ class DetailCicilanScreen extends StatefulWidget {
 class _DetailCicilanScreenState extends State<DetailCicilanScreen> {
   @override
   Widget build(BuildContext context) {
-    final int tenor = widget.trx['tenor'];
-    final int terbayar = widget.trx['terbayarBulan'];
-    final int cicilan = widget.trx['cicilanPerBulan'];
+    final int tenor = widget.trx['tenor'] as int;
+    final int terbayar = widget.trx['terbayarBulan'] as int;
+    final int cicilan = widget.trx['cicilanPerBulan'] as int;
 
     return Scaffold(
       appBar: AppBar(title: Text('Rincian ${widget.trx['id']}')),
@@ -268,7 +268,7 @@ class _DetailCicilanScreenState extends State<DetailCicilanScreen> {
                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
                   onPressed: terbayar < tenor
                       ? () {
-                          if (widget.controller.bayarSatuCicilan(widget.trx['id'])) {
+                          if (widget.controller.bayarSatuCicilan(widget.trx['id'].toString())) {
                             setState(() {});
                             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('1 Angsuran berhasil dibayar dari saldo tabungan!')));
                           } else {
@@ -285,7 +285,7 @@ class _DetailCicilanScreenState extends State<DetailCicilanScreen> {
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black87),
                   onPressed: () {
-                    widget.controller.ajukanPelunasan(widget.trx['id']);
+                    widget.controller.ajukanPelunasan(widget.trx['id'].toString());
                     setState(() {});
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permohonan pelunasan dipercepat dikirim!')));
                   },

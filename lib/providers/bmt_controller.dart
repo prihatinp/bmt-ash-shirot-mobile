@@ -14,12 +14,12 @@ class BmtController extends ChangeNotifier {
   int saldoDeposito = 0;
   int totalKontribusiZiswaf = 350000;
 
-  final List> riwayatZiswaf = [
+  final List<dynamic> riwayatZiswaf = [
     {'jenis': 'Infak & Sedekah', 'program': 'Jumat Berkah & Santunan Yatim', 'nominal': 150000, 'tanggal': '28 Nov 2026', 'metode': 'Potong Saldo Tabungan'},
     {'jenis': 'Zakat Penghasilan', 'program': 'Zakat Profesi Bulanan (2,5%)', 'nominal': 200000, 'tanggal': '01 Nov 2026', 'metode': 'Transfer Rekening Maal'},
   ];
 
-  final List> laporanPenyaluranMaal = [
+  final List<dynamic> laporanPenyaluranMaal = [
     {
       'judul': 'Beasiswa Pendidikan Anak Yatim & Dhuafa',
       'tanggal': '01 Des 2026',
@@ -43,7 +43,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List> promoBanner = [
+  final List<dynamic> promoBanner = [
     {
       'judul': 'Deposito Syariah Bagi Hasil 70:30',
       'subjudul': 'Investasi aman & berkah sesuai prinsip Mudharabah Mutlaqah.',
@@ -73,7 +73,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List> katalogProduk = [
+  final List<dynamic> katalogProduk = [
     {
       'nama': 'Simpanan Pokok & Wajib',
       'kategori': 'Tamwil (Simpanan)',
@@ -116,7 +116,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List> infoBeritaBmt = [
+  final List<dynamic> infoBeritaBmt = [
     {
       'judul': 'Sinergi Yayasan & BMT Ash-Shirot Al-Mustaqiem',
       'tanggal': '05 Des 2026',
@@ -129,22 +129,22 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List> notifikasi = [
+  final List<dynamic> notifikasi = [
     {'judul': 'Selamat Datang di BMT Mobile', 'pesan': 'Akun anggota BMT Ash-Shirot Al Mustaqiem Anda telah aktif.', 'waktu': 'Hari ini', 'dibaca': false},
     {'judul': 'Laporan Penyaluran Baitul Maal', 'pesan': 'Beasiswa santri & santunan dhuafa bulan ini telah tersalurkan.', 'waktu': 'Kemarin', 'dibaca': true},
   ];
 
-  final List> riwayatSimpanan = [
+  final List<dynamic> riwayatSimpanan = [
     {'jenis': 'Simpanan Pokok', 'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Keanggotaan', 'nominal': 500000, 'status': 'Lunas'},
     {'jenis': 'Simpanan Wajib', 'tanggal': '01 Nov 2026', 'keterangan': 'Iuran Wajib Bulan November', 'nominal': 100000, 'status': 'Lunas'},
     {'jenis': 'Simpanan Wajib', 'tanggal': '01 Des 2026', 'keterangan': 'Iuran Wajib Bulan Desember', 'nominal': 100000, 'status': 'Lunas'},
   ];
 
-  final List> daftarDeposito = [];
-  final List> riwayatPenarikan = [];
-  final List> riwayatPindahBuku = [];
+  final List<dynamic> daftarDeposito = [];
+  final List<dynamic> riwayatPenarikan = [];
+  final List<dynamic> riwayatPindahBuku = [];
 
-  final List> daftarPembiayaan = [
+  final List<dynamic> daftarPembiayaan = [
     {
       'id': 'PBY-2026-001',
       'akad': 'Jual Beli (Murabahah)',
@@ -170,8 +170,9 @@ class BmtController extends ChangeNotifier {
     notifyListeners();
   }
 
-  String formatRupiah(int angka) {
-    final str = angka.toString();
+  String formatRupiah(dynamic angka) {
+    final int val = (angka is int) ? angka : int.tryParse(angka.toString()) ?? 0;
+    final str = val.toString();
     final reg = RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))');
     return 'Rp ${str.replaceAllMapped(reg, (m) => '${m[1]}.')}';
   }
@@ -278,11 +279,13 @@ class BmtController extends ChangeNotifier {
     final idx = daftarPembiayaan.indexWhere((e) => e['id'] == idPembiayaan);
     if (idx == -1) return false;
     final trx = daftarPembiayaan[idx];
-    final int cicilan = trx['cicilanPerBulan'];
-    if (saldoTabungan < cicilan || trx['terbayarBulan'] >= trx['tenor']) return false;
+    final int cicilan = trx['cicilanPerBulan'] as int;
+    final int terbayar = trx['terbayarBulan'] as int;
+    final int tenor = trx['tenor'] as int;
+    if (saldoTabungan < cicilan || terbayar >= tenor) return false;
     saldoTabungan -= cicilan;
-    trx['terbayarBulan'] = (trx['terbayarBulan'] as int) + 1;
-    if (trx['terbayarBulan'] >= trx['tenor']) {
+    trx['terbayarBulan'] = terbayar + 1;
+    if ((trx['terbayarBulan'] as int) >= tenor) {
       trx['status'] = 'Lunas';
     }
     tambahNotif('Pembayaran Angsuran Berhasil', 'Angsuran ${trx['id']} sebesar ${formatRupiah(cicilan)} terbayar.');

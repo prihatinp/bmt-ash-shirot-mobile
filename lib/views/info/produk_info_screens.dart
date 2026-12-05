@@ -24,7 +24,7 @@ void navigasiDariPromo(BuildContext context, BmtController controller, String ro
 
 class DetailPromoScreen extends StatelessWidget {
   final BmtController controller;
-  final Map<String, dynamic> promo;
+  final dynamic promo;
   const DetailPromoScreen({super.key, required this.controller, required this.promo});
 
   @override
@@ -73,7 +73,7 @@ class DetailPromoScreen extends StatelessWidget {
             height: 50,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
-              onPressed: () => navigasiDariPromo(context, controller, promo['aksiRoute']),
+              onPressed: () => navigasiDariPromo(context, controller, '${promo['aksiRoute']}'),
               icon: const Icon(Icons.arrow_forward),
               label: const Text('LANJUTKAN LAYANAN INI', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
@@ -184,7 +184,7 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
                   alignment: Alignment.centerRight,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
-                    onPressed: () => navigasiDariPromo(context, widget.controller, item['aksiRoute']),
+                    onPressed: () => navigasiDariPromo(context, widget.controller, '${item['aksiRoute']}'),
                     child: const Text('Buka Layanan', style: TextStyle(fontSize: 12)),
                   ),
                 ),
