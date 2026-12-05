@@ -12,7 +12,7 @@ class ZakatScreen extends StatefulWidget {
 class _ZakatScreenState extends State<ZakatScreen> {
   final _penghasilanCtrl = TextEditingController(text: '10000000');
   String _jenisZakat = 'Zakat Penghasilan (Profesi)';
-  bool _potongSaldo = true;
+  bool _potongSaldo = false;
 
   int get _penghasilan => int.tryParse(_penghasilanCtrl.text.replaceAll('.', '')) ?? 0;
   bool get _wajibZakat => _penghasilan >= 7140000;
@@ -84,7 +84,7 @@ class _ZakatScreenState extends State<ZakatScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Potong langsung dari Saldo Tabungan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-            subtitle: Text('Saldo tersedia: ${widget.controller.formatRupiah(widget.controller.saldoTabungan)}'),
+            subtitle: Text('Jika OFF: Transfer Rekening Baitul Maal (Saldo Tabungan: ${widget.controller.formatRupiah(widget.controller.saldoTabungan)})'),
             value: _potongSaldo,
             onChanged: (v) => setState(() => _potongSaldo = v),
           ),
@@ -101,13 +101,13 @@ class _ZakatScreenState extends State<ZakatScreen> {
                   potongSaldoTabungan: _potongSaldo,
                 );
                 if (!ok) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan tidak mencukupi atau nominal 0')));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan tidak mencukupi (matikan potong saldo untuk simulasi transfer)')));
                   return;
                 }
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Jazakumullahu khairan, Zakat Anda telah tercatat di Baitul Maal!')));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Jazakumullahu khairan, simulasi Zakat Anda tercatat!')));
               },
-              child: const Text('TUNAIKAN ZAKAT SEKARANG', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text('SIMULASI TUNAIKAN ZAKAT', style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -128,7 +128,7 @@ class InfakWakafScreen extends StatefulWidget {
 class _InfakWakafScreenState extends State<InfakWakafScreen> {
   final _nominalCtrl = TextEditingController(text: '50000');
   late String _program;
-  bool _potongSaldo = true;
+  bool _potongSaldo = false;
 
   @override
   void initState() {
@@ -184,7 +184,7 @@ class _InfakWakafScreenState extends State<InfakWakafScreen> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Potong langsung dari Saldo Tabungan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-            subtitle: Text('Saldo tersedia: ${widget.controller.formatRupiah(widget.controller.saldoTabungan)}'),
+            subtitle: Text('Jika OFF: Transfer Rekening Baitul Maal (Saldo: ${widget.controller.formatRupiah(widget.controller.saldoTabungan)})'),
             value: _potongSaldo,
             onChanged: (v) => setState(() => _potongSaldo = v),
           ),
@@ -202,26 +202,29 @@ class _InfakWakafScreenState extends State<InfakWakafScreen> {
                   potongSaldoTabungan: _potongSaldo,
                 );
                 if (!ok) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Periksa nominal dan kecukupan saldo tabungan')));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Periksa nominal atau matikan potong saldo tabungan')));
                   return;
                 }
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Alhamdulillah, setoran ${widget.isWakaf ? "Wakaf" : "Infak"} Anda telah diterima!')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Alhamdulillah, simulasi ${widget.isWakaf ? "Wakaf" : "Infak"} Anda dicatat!')));
               },
-              child: Text(widget.isWakaf ? 'IKRAR & SETOR WAKAF TUNAI' : 'SALURKAN INFAK SEKARANG', style: const TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(widget.isWakaf ? 'SIMULASI SETOR WAKAF TUNAI' : 'SIMULASI SALURKAN INFAK', style: const TextStyle(fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(height: 24),
           const Text('Riwayat Kontribusi ZISWAF Anda', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
-          ...widget.controller.riwayatZiswaf.map((z) => Card(
-                child: ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.volunteer_activism, color: Color(0xFF0F6B4E))),
-                  title: Text('${z['jenis']} - ${z['program']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                  subtitle: Text('${z['tanggal']} • ${z['metode']}'),
-                  trailing: Text(widget.controller.formatRupiah(z['nominal']), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
-                ),
-              )),
+          if (widget.controller.riwayatZiswaf.isEmpty)
+            const Text('Belum ada simulasi ZISWAF pada sesi ini.', style: TextStyle(color: Colors.black54, fontSize: 12.5))
+          else
+            ...widget.controller.riwayatZiswaf.map((z) => Card(
+                  child: ListTile(
+                    leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.volunteer_activism, color: Color(0xFF0F6B4E))),
+                    title: Text('${z['jenis']} - ${z['program']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    subtitle: Text('${z['tanggal']} • ${z['metode']}'),
+                    trailing: Text(widget.controller.formatRupiah(z['nominal']), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                  ),
+                )),
         ],
       ),
     );
@@ -245,7 +248,7 @@ class LaporanMaalScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Total Kontribusi ZISWAF Anda', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+                const Text('Total Simulasi Kontribusi ZISWAF Anda', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
                 const SizedBox(height: 4),
                 Text(controller.formatRupiah(controller.totalKontribusiZiswaf), style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 24, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 6),

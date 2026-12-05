@@ -1,6 +1,159 @@
 import 'package:flutter/material.dart';
 import '../../providers/bmt_controller.dart';
 
+class TabunganUmrohScreen extends StatefulWidget {
+  final BmtController controller;
+  const TabunganUmrohScreen({super.key, required this.controller});
+
+  @override
+  State<TabunganUmrohScreen> createState() => _TabunganUmrohScreenState();
+}
+
+class _TabunganUmrohScreenState extends State<TabunganUmrohScreen> {
+  final _nominalCtrl = TextEditingController(text: '500000');
+  bool _potongSaldoTabungan = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final saldo = widget.controller.saldoTamroh;
+        final target = widget.controller.targetPaketUmroh;
+        final double rasio = (saldo / target).clamp(0.0, 1.0);
+        final String persenText = (rasio * 100).toStringAsFixed(1);
+
+        return Scaffold(
+          appBar: AppBar(title: const Text('TAMROH (Tabungan Umroh)')),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F6B4E),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3))],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text('TABUNGAN UMROH YAYASAN', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(6)),
+                          child: Text('ID Peserta: ${widget.controller.idPesertaTamroh}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(widget.controller.formatRupiah(saldo), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text('Peserta: ${widget.controller.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 14),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: rasio,
+                        minHeight: 9,
+                        backgroundColor: Colors.white24,
+                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Progres: $persenText%', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5, fontWeight: FontWeight.bold)),
+                        Text('Estimasi Paket: ${widget.controller.formatRupiah(target)}', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Simulasi Tambah Setoran TAMROH', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 4),
+                      const Text('Gunakan form ini untuk menguji pencatatan setoran umroh.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _nominalCtrl,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(labelText: 'Nominal Setoran Umroh (Rp)', border: OutlineInputBorder()),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        children: [250000, 500000, 1000000, 2500000].map((nom) {
+                          return ActionChip(
+                            label: Text(widget.controller.formatRupiah(nom), style: const TextStyle(fontSize: 11.5)),
+                            onPressed: () => setState(() => _nominalCtrl.text = nom.toString()),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Potong dari Saldo Tabungan BMT', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        subtitle: Text('Jika OFF: Setor Tunai / Transfer Admin Umroh'),
+                        value: _potongSaldoTabungan,
+                        onChanged: (v) => setState(() => _potongSaldoTabungan = v),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
+                          onPressed: () {
+                            final nom = int.tryParse(_nominalCtrl.text.replaceAll('.', '')) ?? 0;
+                            final ok = widget.controller.setorTamroh(
+                              nominal: nom,
+                              metode: _potongSaldoTabungan ? 'Potong Tabungan BMT' : 'Transfer / Setor Admin Umroh',
+                              potongSaldoTabungan: _potongSaldoTabungan,
+                            );
+                            if (!ok) {
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nominal tidak valid atau saldo tabungan BMT kurang')));
+                              return;
+                            }
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Simulasi setoran TAMROH berhasil ditambahkan!')));
+                          },
+                          icon: const Icon(Icons.mosque),
+                          label: const Text('SIMULASI SETOR TAMROH', style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Text('Mutasi Rekening TAMROH', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              ...widget.controller.riwayatTamroh.map((item) => Card(
+                    child: ListTile(
+                      leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.flight_takeoff, color: Color(0xFF0F6B4E))),
+                      title: Text('${item['keterangan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      subtitle: Text('${item['tanggal']} • ${item['status']}'),
+                      trailing: Text('+${widget.controller.formatRupiah(item['masuk'])}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                    ),
+                  )),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class SimpananPokokScreen extends StatelessWidget {
   final BmtController controller;
   const SimpananPokokScreen({super.key, required this.controller});
@@ -18,7 +171,7 @@ class SimpananPokokScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Akumulasi Simpanan Pokok & Wajib', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                const Text('Simulasi Simpanan Pokok & Wajib BMT', style: TextStyle(color: Colors.white70, fontSize: 13)),
                 const SizedBox(height: 6),
                 Text(
                   controller.formatRupiah(controller.simpananPokok + controller.simpananWajib),
@@ -36,7 +189,7 @@ class SimpananPokokScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const Text('Mutasi Simpanan Anggota', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          const Text('Ketentuan Simpanan Anggota BMT', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           ...controller.riwayatSimpanan.map((item) => Card(
                 child: ListTile(
@@ -118,10 +271,10 @@ class _DepositoScreenState extends State<DepositoScreen> {
                           widget.controller.ajukanDeposito(nominal: nominal, tenorBulan: _tenor, nisbah: _nisbah);
                           Navigator.pop(ctx);
                           setState(() {});
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Akad disetujui & Deposito Syariah aktif!')));
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Simulasi Deposito Syariah berhasil dibuat!')));
                         }
                       : null,
-                  child: const Text('SETUJUI AKAD & BUKA DEPOSITO'),
+                  child: const Text('SETUJUI AKAD & SIMULASI DEPOSITO'),
                 ),
               ),
             ],
@@ -144,7 +297,7 @@ class _DepositoScreenState extends State<DepositoScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Buka Simpanan Berjangka Baru', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                  const Text('Simulasi Simpanan Berjangka Baru', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
                   TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penempatan (Rp)', border: OutlineInputBorder())),
                   const SizedBox(height: 12),
@@ -177,7 +330,7 @@ class _DepositoScreenState extends State<DepositoScreen> {
           const Text('Daftar Deposito Aktif', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           if (widget.controller.daftarDeposito.isEmpty)
-            const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Center(child: Text('Belum ada Deposito Syariah', style: TextStyle(color: Colors.black54))))
+            const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Center(child: Text('Belum ada simulasi Deposito Syariah', style: TextStyle(color: Colors.black54))))
           else
             ...widget.controller.daftarDeposito.map((d) => Card(
                   child: ListTile(
@@ -209,7 +362,7 @@ class _PenarikanDanaScreenState extends State<PenarikanDanaScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Penarikan Dana')),
+      appBar: AppBar(title: const Text('Penarikan & Transfer Dana')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -219,7 +372,7 @@ class _PenarikanDanaScreenState extends State<PenarikanDanaScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Saldo Tersedia:', style: TextStyle(fontWeight: FontWeight.w600)),
+                const Text('Saldo Tabungan BMT:', style: TextStyle(fontWeight: FontWeight.w600)),
                 Text(widget.controller.formatRupiah(widget.controller.saldoTabungan), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0F6B4E))),
               ],
             ),
@@ -247,7 +400,7 @@ class _PenarikanDanaScreenState extends State<PenarikanDanaScreen> {
               onPressed: () {
                 final nominal = int.tryParse(_nominalCtrl.text) ?? 0;
                 if (!widget.controller.ajukanPenarikan(nominal: nominal, metode: _metode, tujuan: _tujuanCtrl.text.isEmpty ? 'Kantor BMT' : _tujuanCtrl.text)) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tidak mencukupi / nominal salah')));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan BMT tidak mencukupi / nominal salah')));
                   return;
                 }
                 _nominalCtrl.clear();
@@ -258,92 +411,6 @@ class _PenarikanDanaScreenState extends State<PenarikanDanaScreen> {
               child: const Text('AJUKAN PENARIKAN DANA'),
             ),
           ),
-          const SizedBox(height: 20),
-          ...widget.controller.riwayatPenarikan.map((r) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.outbox, color: Color(0xFF0F6B4E)),
-                  title: Text('${r['nominal']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('${r['metode']} (${r['tujuan']})\n${r['tanggal']} • ${r['status']}'),
-                  isThreeLine: true,
-                ),
-              )),
-        ],
-      ),
-    );
-  }
-}
-
-class PindahBukuScreen extends StatefulWidget {
-  final BmtController controller;
-  const PindahBukuScreen({super.key, required this.controller});
-
-  @override
-  State<PindahBukuScreen> createState() => _PindahBukuScreenState();
-}
-
-class _PindahBukuScreenState extends State<PindahBukuScreen> {
-  final _rekCtrl = TextEditingController();
-  final _namaCtrl = TextEditingController();
-  final _nominalCtrl = TextEditingController();
-  final _catatanCtrl = TextEditingController();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pindah Buku Anggota')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: const Color(0xFFE6F2EE), borderRadius: BorderRadius.circular(12)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Saldo Sumber:', style: TextStyle(fontWeight: FontWeight.w600)),
-                Text(widget.controller.formatRupiah(widget.controller.saldoTabungan), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0F6B4E))),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          TextField(controller: _rekCtrl, decoration: const InputDecoration(labelText: 'No. Rekening / ID Anggota Tujuan', border: OutlineInputBorder())),
-          const SizedBox(height: 12),
-          TextField(controller: _namaCtrl, decoration: const InputDecoration(labelText: 'Nama Anggota Penerima', border: OutlineInputBorder())),
-          const SizedBox(height: 12),
-          TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Transfer (Rp)', border: OutlineInputBorder())),
-          const SizedBox(height: 12),
-          TextField(controller: _catatanCtrl, decoration: const InputDecoration(labelText: 'Catatan (Opsional)', border: OutlineInputBorder())),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
-              onPressed: () {
-                final nominal = int.tryParse(_nominalCtrl.text) ?? 0;
-                if (_rekCtrl.text.isEmpty || _namaCtrl.text.isEmpty || !widget.controller.ajukanPindahBuku(nominal: nominal, noRekTujuan: _rekCtrl.text, namaPenerima: _namaCtrl.text, catatan: _catatanCtrl.text)) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Periksa data penerima dan kecukupan saldo')));
-                  return;
-                }
-                _rekCtrl.clear();
-                _namaCtrl.clear();
-                _nominalCtrl.clear();
-                _catatanCtrl.clear();
-                setState(() {});
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pindah buku berhasil!')));
-              },
-              child: const Text('KIRIM PINDAH BUKU'),
-            ),
-          ),
-          const SizedBox(height: 20),
-          ...widget.controller.riwayatPindahBuku.map((p) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.swap_horiz, color: Color(0xFF0F6B4E)),
-                  title: Text('${p['nominal']} -> ${p['penerima']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                  subtitle: Text('Catatan: ${p['catatan']}\n${p['tanggal']} • ${p['status']}'),
-                  isThreeLine: true,
-                ),
-              )),
         ],
       ),
     );

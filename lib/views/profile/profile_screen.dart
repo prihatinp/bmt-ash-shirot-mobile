@@ -45,9 +45,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(obscureText: true, decoration: InputDecoration(labelText: 'Kata Sandi Lama')),
+            TextField(obscureText: true, decoration: InputDecoration(labelText: 'PIN Lama')),
             SizedBox(height: 8),
-            TextField(obscureText: true, decoration: InputDecoration(labelText: 'Kata Sandi Baru')),
+            TextField(obscureText: true, decoration: InputDecoration(labelText: 'PIN Baru')),
           ],
         ),
         actions: [
@@ -55,7 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kata sandi akun berhasil diubah')));
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('PIN akun berhasil diperbarui')));
             },
             child: const Text('Simpan'),
           ),
@@ -67,7 +67,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
       children: [
         Container(
           padding: const EdgeInsets.all(20),
@@ -82,7 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('KARTU ANGGOTA DIGITAL', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
+                  const Text('KARTU ANGGOTA & PESERTA TAMROH', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.6)),
                   Container(
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
@@ -97,9 +97,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              Text(widget.controller.namaAnggota, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
+              Text(widget.controller.namaAnggota, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 4),
-              Text('ID Anggota: ${widget.controller.noAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+              Text('ID TAMROH: ${widget.controller.idPesertaTamroh} • ID BMT: ${widget.controller.noAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
               const SizedBox(height: 12),
               const Text('BMT Ash-Shirot Al Mustaqiem', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
               const Text(BmtController.taglineBmt, style: TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontStyle: FontStyle.italic)),
@@ -112,19 +112,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               ListTile(
                 leading: const Icon(Icons.verified_user, color: Color(0xFF0F6B4E)),
-                title: const Text('Status Verifikasi (KYC)'),
+                title: const Text('Status Akun'),
                 trailing: Text(widget.controller.statusKyc, style: const TextStyle(color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold)),
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.badge_outlined, color: Color(0xFF0F6B4E)),
-                title: const Text('Unit / Bagian'),
-                subtitle: Text(widget.controller.jabatanUnit),
+                leading: const Icon(Icons.mosque, color: Color(0xFF0F6B4E)),
+                title: const Text('ID Peserta Tabungan Umroh (TAMROH)'),
+                trailing: Text(widget.controller.idPesertaTamroh, style: const TextStyle(color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold)),
               ),
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.phone_android, color: Color(0xFF0F6B4E)),
-                title: const Text('Nomor HP Terdaftar'),
+                title: const Text('Kontak Layanan Yayasan / BMT'),
                 subtitle: Text(widget.controller.noHp),
                 trailing: TextButton(onPressed: _dialogUbahHp, child: const Text('Ubah')),
               ),
@@ -132,7 +132,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ListTile(
                 leading: const Icon(Icons.lock_reset, color: Color(0xFF0F6B4E)),
                 title: const Text('Keamanan Akun'),
-                subtitle: const Text('Ubah Kata Sandi / PIN Transaksi'),
+                subtitle: const Text('Ubah PIN Akses Aplikasi'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _dialogUbahSandi,
               ),
@@ -187,7 +187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             style: OutlinedButton.styleFrom(foregroundColor: Colors.red, side: const BorderSide(color: Colors.red)),
             onPressed: widget.onLogout,
             icon: const Icon(Icons.logout),
-            label: const Text('KELUAR AKUN'),
+            label: const Text('GANTI PESERTA / KELUAR'),
           ),
         ),
       ],
@@ -202,7 +202,7 @@ class NotifikasiScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifikasi BMT')),
+      appBar: AppBar(title: const Text('Notifikasi & Info Trial')),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
         itemCount: controller.notifikasi.length,

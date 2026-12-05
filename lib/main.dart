@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'providers/bmt_controller.dart';
 import 'views/tabungan/tabungan_screens.dart';
 import 'views/transaksi/pembiayaan_screens.dart';
@@ -47,8 +48,56 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _idController = TextEditingController(text: 'BMT-2026-0084');
+  final _idController = TextEditingController(text: '190338');
   final _passController = TextEditingController(text: '123456');
+
+  void _pilihDaftarPesertaTrial() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.65,
+        maxChildSize: 0.9,
+        builder: (_, scrollCtrl) => Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Pilih ID Peserta TAMROH (41 Peserta)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView.builder(
+                controller: scrollCtrl,
+                itemCount: globalBmt.databasePesertaTamroh.length,
+                itemBuilder: (_, i) {
+                  final p = globalBmt.databasePesertaTamroh[i];
+                  return ListTile(
+                    dense: true,
+                    leading: CircleAvatar(
+                      backgroundColor: const Color(0xFFE6F2EE),
+                      child: Text('${i + 1}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                    ),
+                    title: Text('${p['nama']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    subtitle: Text('ID Peserta: ${p['id']}'),
+                    trailing: const Icon(Icons.login, size: 18, color: Color(0xFF0F6B4E)),
+                    onTap: () {
+                      setState(() {
+                        _idController.text = p['id'].toString();
+                        _passController.text = '123456';
+                      });
+                      Navigator.pop(ctx);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +111,12 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFD4AF37))),
+                  child: const Text('EDISI TRIAL • PESERTA TABUNGAN UMROH (TAMROH)', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                ),
+                const SizedBox(height: 14),
+                Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -71,40 +126,72 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset('assets/images/logo_yayasan.png', height: 68),
-                      Container(width: 1.5, height: 50, margin: const EdgeInsets.symmetric(horizontal: 16), color: Colors.black12),
-                      Image.asset('assets/images/logo_bmt.png', height: 68),
+                      Image.asset('assets/images/logo_yayasan.png', height: 66),
+                      Container(width: 1.5, height: 48, margin: const EdgeInsets.symmetric(horizontal: 16), color: Colors.black12),
+                      Image.asset('assets/images/logo_bmt.png', height: 66),
                     ],
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 const Text('BMT Ash-Shirot Al Mustaqiem', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                 const SizedBox(height: 4),
                 const Text(
                   '"${BmtController.taglineBmt}"',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.2, fontStyle: FontStyle.italic, fontWeight: FontWeight.w600, color: Colors.black87),
+                  style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, fontWeight: FontWeight.w600, color: Colors.black87),
                 ),
-                const SizedBox(height: 26),
+                const SizedBox(height: 22),
                 TextField(
                   controller: _idController,
-                  decoration: InputDecoration(labelText: 'Nomor Anggota / No. HP', prefixIcon: const Icon(Icons.person_outline), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'ID Peserta TAMROH (6 Digit)',
+                    hintText: 'Contoh: 190338',
+                    prefixIcon: const Icon(Icons.badge_outlined),
+                    suffixIcon: IconButton(
+                      tooltip: 'Cari ID Peserta',
+                      icon: const Icon(Icons.list_alt, color: Color(0xFF0F6B4E)),
+                      onPressed: _pilihDaftarPesertaTrial,
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _passController,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: 'Kata Sandi / PIN', prefixIcon: const Icon(Icons.lock_outline), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                  decoration: InputDecoration(
+                    labelText: 'PIN Trial (Default: 123456)',
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                    onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainScreen())),
-                    child: const Text('MASUK', style: TextStyle(fontWeight: FontWeight.bold)),
+                    onPressed: () {
+                      final ok = globalBmt.loginPesertaTamroh(_idController.text, _passController.text);
+                      if (!ok) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ID Peserta TAMROH tidak ditemukan. Ketuk ikon daftar di kanan kolom ID.')));
+                        return;
+                      }
+                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainScreen()));
+                    },
+                    child: const Text('MASUK SEBAGAI PESERTA TAMROH', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
+                ),
+                const SizedBox(height: 10),
+                TextButton.icon(
+                  onPressed: _pilihDaftarPesertaTrial,
+                  icon: const Icon(Icons.search, size: 17),
+                  label: const Text('Cek Daftar 41 ID Peserta TAMROH', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -195,15 +282,100 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _promoIndex = 0;
 
+  void _bukaDialogFeedbackTrial() {
+    final saranCtrl = TextEditingController();
+    String kategori = 'Kesesuaian Saldo TAMROH';
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlgState) => AlertDialog(
+          title: const Text('Masukan Uji Coba (Trial)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                value: kategori,
+                decoration: const InputDecoration(labelText: 'Kategori Masukan', border: OutlineInputBorder()),
+                items: const [
+                  DropdownMenuItem(value: 'Kesesuaian Saldo TAMROH', child: Text('Kesesuaian Saldo TAMROH')),
+                  DropdownMenuItem(value: 'Usulan Fitur Baru', child: Text('Usulan Fitur Baru')),
+                  DropdownMenuItem(value: 'Kendala / Bug Aplikasi', child: Text('Kendala / Bug Aplikasi')),
+                ],
+                onChanged: (v) => setDlgState(() => kategori = v!),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: saranCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Tulis catatan / saran Anda',
+                  hintText: 'Contoh: Saldo sudah sesuai / Mohon tambah fitur...',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
+              icon: const Icon(Icons.copy, size: 16),
+              label: const Text('Simpan & Salin ke WA'),
+              onPressed: () {
+                final teks = saranCtrl.text.trim().isEmpty ? 'Saldo TAMROH sesuai & aplikasi berjalan lancar.' : saranCtrl.text.trim();
+                globalBmt.kirimMasukanTrial(kategori, teks);
+                final formatWa = 'Assalamu\'alaikum Admin BMT Ash-Shirot.\n'
+                    '*FEEDBACK TRIAL APLIKASI*\n'
+                    '• Nama: ${globalBmt.namaAnggota}\n'
+                    '• ID TAMROH: ${globalBmt.idPesertaTamroh}\n'
+                    '• Kategori: $kategori\n'
+                    '• Pesan: $teks';
+                Clipboard.setData(ClipboardData(text: formatWa));
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Masukan tersimpan & teks laporan disalin! Silakan tempel (Paste) di grup WA TAMROH.')));
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: globalBmt,
       builder: (context, _) {
-        final saldoText = globalBmt.sembunyikanSaldo ? 'Rp •••••••' : globalBmt.formatRupiah(globalBmt.saldoTabungan);
+        final tamrohText = globalBmt.sembunyikanSaldo ? 'Rp •••••••' : globalBmt.formatRupiah(globalBmt.saldoTamroh);
+        final double rasio = (globalBmt.saldoTamroh / globalBmt.targetPaketUmroh).clamp(0.0, 1.0);
+        final String persenText = (rasio * 100).toStringAsFixed(1);
+
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 84),
           children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E6),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFD4AF37)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.science_outlined, size: 18, color: Color(0xFF0F6B4E)),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text('Mode Trial TAMROH: Silakan cek saldo & beri masukan sebelum rilis umum.', style: TextStyle(fontSize: 11.2, fontWeight: FontWeight.w600, color: Colors.black87)),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                    onPressed: _bukaDialogFeedbackTrial,
+                    child: const Text('Feedback', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -217,54 +389,53 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Assalamu\'alaikum, ${globalBmt.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      Expanded(
+                        child: Text('Assalamu\'alaikum, ${globalBmt.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                      ),
+                      const SizedBox(width: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(6)),
-                        child: Text(globalBmt.noAnggota, style: const TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold)),
+                        child: Text('ID ${globalBmt.idPesertaTamroh}', style: const TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold)),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Text('Saldo Tabungan (Baitut Tamwil)', style: TextStyle(color: Colors.white, fontSize: 13)),
+                  const Text('Saldo Tabungan Umroh (TAMROH)', style: TextStyle(color: Colors.white, fontSize: 13)),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(saldoText, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
+                      Text(tamrohText, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
                       IconButton(
                         icon: Icon(globalBmt.sembunyikanSaldo ? Icons.visibility_off : Icons.visibility, color: Colors.white70),
                         onPressed: globalBmt.toggleSaldo,
                       ),
                     ],
                   ),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: rasio,
+                      minHeight: 6,
+                      backgroundColor: Colors.white24,
+                      valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Progres Umroh: $persenText%', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontWeight: FontWeight.bold)),
+                      Text('Data per 10 Nov 2026', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                    ],
+                  ),
                   const Divider(color: Colors.white24, height: 18),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Pokok & Wajib: ${globalBmt.formatRupiah(globalBmt.simpananPokok + globalBmt.simpananWajib)}', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
-                      Text('Deposito: ${globalBmt.formatRupiah(globalBmt.saldoDeposito)}', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5, fontWeight: FontWeight.bold)),
+                      Text('Tabungan BMT: ${globalBmt.formatRupiah(globalBmt.saldoTabungan)}', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                      Text('ZISWAF: ${globalBmt.formatRupiah(globalBmt.totalKontribusiZiswaf)}', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5, fontWeight: FontWeight.bold)),
                     ],
-                  ),
-                  const SizedBox(height: 10),
-                  InkWell(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LaporanMaalScreen(controller: globalBmt))),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(10)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Row(
-                            children: [
-                              Icon(Icons.volunteer_activism, color: Color(0xFFD4AF37), size: 16),
-                              SizedBox(width: 6),
-                              Text('Kontribusi Baitul Maal (ZISWAF):', style: TextStyle(color: Colors.white, fontSize: 11.5)),
-                            ],
-                          ),
-                          Text('${globalBmt.formatRupiah(globalBmt.totalKontribusiZiswaf)} >', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12)),
-                        ],
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -345,14 +516,14 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
+                _menuItem(context, Icons.flight_takeoff, 'TAMROH\n(Umroh)', () => Navigator.push(context, MaterialPageRoute(builder: (_) => TabunganUmrohScreen(controller: globalBmt))), isHighlight: true),
                 _menuItem(context, Icons.savings, 'Simpanan\nPokok', () => Navigator.push(context, MaterialPageRoute(builder: (_) => SimpananPokokScreen(controller: globalBmt)))),
                 _menuItem(context, Icons.account_balance_wallet, 'Deposito\nSyariah', () => Navigator.push(context, MaterialPageRoute(builder: (_) => DepositoScreen(controller: globalBmt)))),
-                _menuItem(context, Icons.outbox, 'Penarikan\nDana', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PenarikanDanaScreen(controller: globalBmt)))),
-                _menuItem(context, Icons.swap_horiz, 'Pindah\nBuku', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PindahBukuScreen(controller: globalBmt)))),
+                _menuItem(context, Icons.outbox, 'Penarikan\n& Transfer', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PenarikanDanaScreen(controller: globalBmt)))),
               ],
             ),
             const SizedBox(height: 22),
-            const Text('Pengajuan Pembiayaan (4 Akad)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+            const Text('Simulasi Pembiayaan (4 Akad)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -369,10 +540,10 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _menuItem(context, Icons.calculate, 'Kalkulator &\nBayar Zakat', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ZakatScreen(controller: globalBmt))), isMaal: true),
-                _menuItem(context, Icons.volunteer_activism, 'Infak &\nSedekah', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: false))), isMaal: true),
-                _menuItem(context, Icons.mosque, 'Wakaf\nTunai', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: true))), isMaal: true),
-                _menuItem(context, Icons.fact_check, 'Laporan\nPenyaluran', () => Navigator.push(context, MaterialPageRoute(builder: (_) => LaporanMaalScreen(controller: globalBmt))), isMaal: true),
+                _menuItem(context, Icons.calculate, 'Kalkulator &\nBayar Zakat', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ZakatScreen(controller: globalBmt))), isHighlight: true),
+                _menuItem(context, Icons.volunteer_activism, 'Infak &\nSedekah', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: false))), isHighlight: true),
+                _menuItem(context, Icons.mosque, 'Wakaf\nTunai', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: true))), isHighlight: true),
+                _menuItem(context, Icons.fact_check, 'Laporan\nPenyaluran', () => Navigator.push(context, MaterialPageRoute(builder: (_) => LaporanMaalScreen(controller: globalBmt))), isHighlight: true),
               ],
             ),
             const SizedBox(height: 22),
@@ -383,7 +554,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 _menuItem(context, Icons.storefront, 'Katalog\nProduk', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 0)))),
                 _menuItem(context, Icons.smart_toy, 'Asisten\nAI BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => BmtChatbotScreen(controller: globalBmt)))),
-                _menuItem(context, Icons.article, 'Berita &\nInfo RAT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
+                _menuItem(context, Icons.rate_review, 'Masukan\nTrial', _bukaDialogFeedbackTrial),
                 _menuItem(context, Icons.auto_awesome, 'Filosofi\nLogo BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FilosofiLogoScreen(controller: globalBmt)))),
               ],
             ),
@@ -393,7 +564,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _menuItem(BuildContext context, IconData icon, String label, VoidCallback onTap, {bool isMaal = false}) {
+  Widget _menuItem(BuildContext context, IconData icon, String label, VoidCallback onTap, {bool isHighlight = false}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -404,9 +575,9 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isMaal ? const Color(0xFFFFF8E6) : const Color(0xFFE6F2EE),
+                color: isHighlight ? const Color(0xFFFFF8E6) : const Color(0xFFE6F2EE),
                 borderRadius: BorderRadius.circular(14),
-                border: isMaal ? Border.all(color: const Color(0xFFD4AF37)) : null,
+                border: isHighlight ? Border.all(color: const Color(0xFFD4AF37)) : null,
               ),
               child: Icon(icon, color: const Color(0xFF0F6B4E), size: 28),
             ),

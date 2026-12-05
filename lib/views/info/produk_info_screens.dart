@@ -5,7 +5,9 @@ import '../transaksi/pembiayaan_screens.dart';
 import '../maal/baitul_maal_screens.dart';
 
 void navigasiDariPromo(BuildContext context, BmtController controller, String routeKey) {
-  if (routeKey == 'deposito') {
+  if (routeKey == 'tamroh') {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => TabunganUmrohScreen(controller: controller)));
+  } else if (routeKey == 'deposito') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => DepositoScreen(controller: controller)));
   } else if (routeKey == 'simpanan') {
     Navigator.push(context, MaterialPageRoute(builder: (_) => SimpananPokokScreen(controller: controller)));
@@ -304,9 +306,9 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Sinergi lembaga dakwah, sosial (Baitul Maal), dan keuangan mikro syariah (Baitut Tamwil) untuk kemandirian dan kesejahteraan umat.',
+                'Komplek SDIT Ibnu Abbas Kp. Nambo RT.12/RW.06 Desa Sukasejati, Kec. Cikarang Selatan - Bekasi. Telp. 0856 9217 4201.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black87, fontSize: 12, height: 1.4),
+                style: TextStyle(color: Colors.black87, fontSize: 11.5, height: 1.4),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(

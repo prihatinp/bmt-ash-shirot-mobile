@@ -41,7 +41,7 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Pengajuan ${widget.jenisAkad}')),
+      appBar: AppBar(title: Text('Simulasi ${widget.jenisAkad}')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -117,9 +117,9 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
                   tenor: _tenor,
                 );
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pengajuan akad terkirim! Cek tab Transaksi.')));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Simulasi pengajuan akad tercatat! Cek tab Transaksi.')));
               },
-              child: const Text('KIRIM PENGAJUAN AKAD'),
+              child: const Text('SIMPAN SIMULASI PENGAJUAN'),
             ),
           ),
         ],
@@ -150,168 +150,67 @@ class TransaksiListScreen extends StatefulWidget {
 }
 
 class _TransaksiListScreenState extends State<TransaksiListScreen> {
-  String _filterStatus = 'Semua';
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
-        final listFiltered = widget.controller.daftarPembiayaan.where((trx) {
-          if (_filterStatus == 'Semua') return true;
-          return trx['status'].toString().contains(_filterStatus);
-        }).toList();
-
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Text('Daftar Pembiayaan & Angsuran', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('Mutasi TAMROH & Simulasi Pembiayaan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: ['Semua', 'Aktif', 'Menunggu', 'Lunas'].map((st) {
-                  final aktif = _filterStatus == st;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(st),
-                      selected: aktif,
-                      selectedColor: const Color(0xFF0F6B4E),
-                      labelStyle: TextStyle(color: aktif ? Colors.white : Colors.black87, fontSize: 12),
-                      onSelected: (_) => setState(() => _filterStatus = st),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            ...listFiltered.map((trx) => Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text('${trx['id']}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(color: const Color(0xFFE6F2EE), borderRadius: BorderRadius.circular(8)),
-                              child: Text('${trx['status']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text('${trx['akad']} • ${trx['keperluan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                        const SizedBox(height: 4),
-                        Text('Total: ${widget.controller.formatRupiah(trx['total'])} (${trx['tenor']} Bulan)'),
-                        Text('Angsuran: ${widget.controller.formatRupiah(trx['cicilanPerBulan'])}/bln • Terbayar: ${trx['terbayarBulan']}/${trx['tenor']} bln', style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            OutlinedButton(
-                              onPressed: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (_) => DetailCicilanScreen(controller: widget.controller, trx: trx)));
-                              },
-                              child: const Text('Jadwal Cicilan & Pelunasan', style: TextStyle(fontSize: 12)),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+            const Text('Riwayat Rekening TAMROH Anda', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
+            const SizedBox(height: 6),
+            ...widget.controller.riwayatTamroh.map((t) => Card(
+                  child: ListTile(
+                    leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.flight_takeoff, color: Color(0xFF0F6B4E))),
+                    title: Text('${t['keterangan']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                    subtitle: Text('${t['tanggal']} • ${t['status']}'),
+                    trailing: Text(widget.controller.formatRupiah(t['masuk']), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                   ),
                 )),
+            const SizedBox(height: 16),
+            const Text('Simulasi Pengajuan Pembiayaan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
+            const SizedBox(height: 6),
+            if (widget.controller.daftarPembiayaan.isEmpty)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text('Belum ada simulasi pengajuan pembiayaan. Coba pilih salah satu dari 4 akad di Beranda.', style: TextStyle(color: Colors.black54, fontSize: 12.5)),
+                ),
+              )
+            else
+              ...widget.controller.daftarPembiayaan.map((trx) => Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('${trx['id']}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(8)),
+                                child: Text('${trx['status']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.brown)),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text('${trx['akad']} • ${trx['keperluan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                          const SizedBox(height: 4),
+                          Text('Total: ${widget.controller.formatRupiah(trx['total'])} (${trx['tenor']} Bulan)'),
+                          Text('Angsuran: ${widget.controller.formatRupiah(trx['cicilanPerBulan'])}/bln', style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+                        ],
+                      ),
+                    ),
+                  )),
           ],
         );
       },
-    );
-  }
-}
-
-class DetailCicilanScreen extends StatefulWidget {
-  final BmtController controller;
-  final dynamic trx;
-  const DetailCicilanScreen({super.key, required this.controller, required this.trx});
-
-  @override
-  State<DetailCicilanScreen> createState() => _DetailCicilanScreenState();
-}
-
-class _DetailCicilanScreenState extends State<DetailCicilanScreen> {
-  @override
-  Widget build(BuildContext context) {
-    final int tenor = widget.trx['tenor'] as int;
-    final int terbayar = widget.trx['terbayarBulan'] as int;
-    final int cicilan = widget.trx['cicilanPerBulan'] as int;
-
-    return Scaffold(
-      appBar: AppBar(title: Text('Rincian ${widget.trx['id']}')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: ListTile(
-              title: Text('${widget.trx['akad']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text('${widget.trx['keperluan']}\nStatus: ${widget.trx['status']}'),
-              isThreeLine: true,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
-                  onPressed: terbayar < tenor
-                      ? () {
-                          if (widget.controller.bayarSatuCicilan(widget.trx['id'].toString())) {
-                            setState(() {});
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('1 Angsuran berhasil dibayar dari saldo tabungan!')));
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan tidak mencukupi!')));
-                          }
-                        }
-                      : null,
-                  icon: const Icon(Icons.payment, size: 18),
-                  label: const Text('BAYAR 1 CICILAN', style: TextStyle(fontSize: 12)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black87),
-                  onPressed: () {
-                    widget.controller.ajukanPelunasan(widget.trx['id'].toString());
-                    setState(() {});
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permohonan pelunasan dipercepat dikirim!')));
-                  },
-                  icon: const Icon(Icons.verified, size: 18),
-                  label: const Text('LUNASI SEMUA', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Text('Jadwal Angsuran Bulanan', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          ...List.generate(tenor, (i) {
-            final bulanKe = i + 1;
-            final lunas = bulanKe <= terbayar;
-            return Card(
-              child: ListTile(
-                leading: Icon(lunas ? Icons.check_circle : Icons.schedule, color: lunas ? const Color(0xFF0F6B4E) : Colors.orange),
-                title: Text('Angsuran Bulan ke-$bulanKe'),
-                subtitle: Text(lunas ? 'Status: Lunas Terbayar' : 'Status: Belum Jatuh Tempo'),
-                trailing: Text(widget.controller.formatRupiah(cicilan), style: const TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            );
-          }),
-        ],
-      ),
     );
   }
 }

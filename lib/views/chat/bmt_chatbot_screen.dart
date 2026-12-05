@@ -13,21 +13,25 @@ class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
   final _msgCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
 
- final List<dynamic> _messages = [
-    {
+  final List<dynamic> _messages = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _messages.add({
       'sender': 'bot',
-      'text': 'Assalamu\'alaikum warahmatullahi wabarakatuh.\n\nSaya Asisten AI BMT Ash-Shirot Al Mustaqiem ("${BmtController.taglineBmt}"). Ada yang bisa saya bantu seputar simpanan, 4 akad pembiayaan, deposito syariah, atau ZISWAF?',
+      'text': 'Assalamu\'alaikum ${widget.controller.namaAnggota} (ID ${widget.controller.idPesertaTamroh}).\n\nSaya Asisten AI BMT Ash-Shirot Al Mustaqiem ("${BmtController.taglineBmt}"). Silakan tanyakan saldo TAMROH, panduan uji coba (Trial), 4 akad pembiayaan, atau ZISWAF.',
       'time': 'Sekarang',
-    },
-  ];
+    });
+  }
 
   final List<String> _pertanyaanCepat = [
-    'Cek saldo & simpanan saya',
+    'Cek saldo TAMROH saya',
+    'Panduan uji coba (Trial)',
     'Apa saja 4 akad pembiayaan?',
     'Nisbah Deposito Syariah',
     'Cara hitung & bayar Zakat',
-    'Status angsuran saya',
-    'Filosofi logo & jadwal RAT',
+    'Filosofi logo BMT',
   ];
 
   void _kirimPesan(String teks) {
@@ -120,7 +124,7 @@ class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
                             ),
                           ),
                         Text(
-                          msg['text'] ?? '',
+                          '${msg['text']}',
                           style: TextStyle(
                             color: isUser ? Colors.white : Colors.black87,
                             fontSize: 13.2,
@@ -168,7 +172,7 @@ class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
                       textInputAction: TextInputAction.send,
                       onSubmitted: _kirimPesan,
                       decoration: InputDecoration(
-                        hintText: 'Tulis pertanyaan seputar BMT...',
+                        hintText: 'Tulis pertanyaan seputar TAMROH / BMT...',
                         hintStyle: const TextStyle(fontSize: 13),
                         filled: true,
                         fillColor: const Color(0xFFF4F7F5),
