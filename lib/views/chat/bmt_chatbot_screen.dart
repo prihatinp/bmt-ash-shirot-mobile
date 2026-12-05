@@ -13,7 +13,7 @@ class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
   final _msgCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
 
-  final List<dynamic> _messages = [];
+  final _messages = >[];
 
   @override
   void initState() {
@@ -25,7 +25,7 @@ class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
     });
   }
 
-  final List<String> _pertanyaanCepat = [
+  final _pertanyaanCepat = <String>[
     'Cek saldo TAMROH saya',
     'Panduan uji coba (Trial)',
     'Apa saja 4 akad pembiayaan?',

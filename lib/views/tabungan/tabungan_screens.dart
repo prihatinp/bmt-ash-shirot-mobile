@@ -104,7 +104,7 @@ class _TabunganUmrohScreenState extends State<TabunganUmrohScreen> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Potong dari Saldo Tabungan BMT', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                        subtitle: Text('Jika OFF: Setor Tunai / Transfer Admin Umroh'),
+                        subtitle: const Text('Jika OFF: Setor Tunai / Transfer Admin Umroh'),
                         value: _potongSaldoTabungan,
                         onChanged: (v) => setState(() => _potongSaldoTabungan = v),
                       ),

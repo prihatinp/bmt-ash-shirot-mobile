@@ -426,7 +426,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('Progres Umroh: $persenText%', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontWeight: FontWeight.bold)),
-                      Text('Data per 10 Nov 2026', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                      const Text('Data per 10 Nov 2026', style: TextStyle(color: Colors.white70, fontSize: 11)),
                     ],
                   ),
                   const Divider(color: Colors.white24, height: 18),

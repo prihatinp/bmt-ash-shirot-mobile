@@ -1,11 +1,11 @@
+import 'dart:core';
 import 'package:flutter/material.dart';
 
 class BmtController extends ChangeNotifier {
   static const String taglineBmt = "Menjaga Amanah Umat, Menguatkan Kemandirian Ekonomi.";
   static const String versiTrial = "v1.0.0-Trial (41 Peserta TAMROH)";
 
-  // Daftar 41 Peserta Riil sesuai Laporan Transaksi Tabungan Umroh Yayasan (per 10 Nov 2026)
-  final List> databasePesertaTamroh = [
+  final databasePesertaTamroh = >[
     {'id': '190301', 'nama': 'ABDILAH ADI MARDANI', 'saldo': 8500000, 'masuk': 0},
     {'id': '190304', 'nama': 'AJAT SUDRAJAT', 'saldo': 800000, 'masuk': 0},
     {'id': '190305', 'nama': 'ALI TIYONO', 'saldo': 3500000, 'masuk': 0},
@@ -68,8 +68,8 @@ class BmtController extends ChangeNotifier {
   int totalPesertaTamrohYayasan = 41;
   int totalKontribusiZiswaf = 0;
 
-  final List<dynamic> riwayatTamroh = [];
-  final List<dynamic> masukanTrial = [];
+  final riwayatTamroh = >[];
+  final masukanTrial = >[];
 
   BmtController() {
     _muatDataPeserta(databasePesertaTamroh.firstWhere((e) => e['id'] == '190338'));
@@ -146,7 +146,7 @@ class BmtController extends ChangeNotifier {
     notifyListeners();
   }
 
-  final List<dynamic> filosofiLogoItems = [
+  final filosofiLogoItems = >[
     {
       'judul': 'Bintang Segi Delapan (Rub el Hizb) Berbingkai Ganda',
       'makna': 'Melambangkan identitas keislaman dan jangkauan manfaat ke delapan penjuru. Bingkai ganda hijau-emas mencerminkan dua pilar utama lembaga: Baitul Maal (sosial/ZISWAF) dan Baitut Tamwil (usaha produktif/simpan-pinjam syariah).',
@@ -169,9 +169,9 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List<dynamic> riwayatZiswaf = [];
+  final riwayatZiswaf = >[];
 
-  final List<dynamic> laporanPenyaluranMaal = [
+  final laporanPenyaluranMaal = >[
     {
       'judul': 'Beasiswa Pendidikan Anak Yatim & Dhuafa',
       'tanggal': '01 Des 2026',
@@ -195,7 +195,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List<dynamic> promoBanner = [
+  final promoBanner = >[
     {
       'judul': 'TAMROH - Tabungan Umroh Berencana',
       'subjudul': '41 Peserta Aktif Yayasan Ash-Shiroth. Cek saldo & progres umroh Anda!',
@@ -225,7 +225,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List<dynamic> katalogProduk = [
+  final katalogProduk = >[
     {
       'nama': 'TAMROH (Tabungan Umroh Yayasan & BMT)',
       'kategori': 'Tamwil (Simpanan Berencana)',
@@ -268,7 +268,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List<dynamic> infoBeritaBmt = [
+  final infoBeritaBmt = >[
     {
       'judul': 'Uji Coba (Trial) Aplikasi BMT untuk 41 Peserta TAMROH',
       'tanggal': '06 Des 2026',
@@ -286,17 +286,17 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final List<dynamic> notifikasi = [];
+  final notifikasi = >[];
 
-  final List<dynamic> riwayatSimpanan = [
+  final riwayatSimpanan = >[
     {'jenis': 'Simpanan Pokok', 'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Keanggotaan', 'nominal': 500000, 'status': 'Simulasi Trial'},
     {'jenis': 'Simpanan Wajib', 'tanggal': '01 Des 2026', 'keterangan': 'Iuran Wajib Bulanan', 'nominal': 100000, 'status': 'Simulasi Trial'},
   ];
 
-  final List<dynamic> daftarDeposito = [];
-  final List<dynamic> riwayatPenarikan = [];
-  final List<dynamic> riwayatPindahBuku = [];
-  final List<dynamic> daftarPembiayaan = [];
+  final daftarDeposito = >[];
+  final riwayatPenarikan = >[];
+  final riwayatPindahBuku = >[];
+  final daftarPembiayaan = >[];
 
   void toggleSaldo() {
     sembunyikanSaldo = !sembunyikanSaldo;
@@ -353,7 +353,7 @@ class BmtController extends ChangeNotifier {
           '• ID Peserta Yayasan: $idPesertaTamroh\n'
           '• Saldo TAMROH Tercatat: ${formatRupiah(saldoTamroh)} ($persen% dari estimasi paket ${formatRupiah(targetPaketUmroh)})\n'
           '• Total Peserta Aktif Yayasan: $totalPesertaTamrohYayasan jamaah\n\n'
-          'Jika ada selisih pencatatan pada mode Trial ini, silakan laporkan melalui tombol "Kirim Masukan Trial" di Beranda.';
+          'Jika ada selisih pencatatan pada mode Trial ini, silakan laporkan melalui tombol "Feedback" di Beranda.';
     }
 
     if (q.contains('trial') || q.contains('uji coba') || q.contains('cara') || q.contains('panduan')) {
@@ -361,7 +361,7 @@ class BmtController extends ChangeNotifier {
           '1. Pastikan Nama & Saldo TAMROH Anda sesuai laporan 10 Nov 2026.\n'
           '2. Coba fitur simulasi setoran TAMROH, simulasi 4 akad pembiayaan, dan kalkulator Zakat.\n'
           '3. Transaksi pada versi Trial ini bersifat simulasi dan tidak mengubah kas riil.\n'
-          '4. Ketuk "Kirim Masukan Trial" di Beranda jika menemukan kendala atau usulan fitur.';
+          '4. Ketuk "Feedback" di Beranda jika menemukan kendala atau usulan fitur.';
     }
 
     if (q.contains('deposito') || q.contains('nisbah') || q.contains('bagi hasil')) {
