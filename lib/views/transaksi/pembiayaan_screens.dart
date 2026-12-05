@@ -17,12 +17,11 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
 
   int get _pokok => int.tryParse(_pokokCtrl.text.replaceAll('.', '')) ?? 0;
 
-  // Simulasi Margin / Ujrah / Bagi Hasil Syariah sesuai jenis akad
   int get _estimasiMargin {
-    if (widget.jenisAkad.contains('Qardh')) return 0; // Qardh tanpa tambahan margin (0%)
-    if (widget.jenisAkad.contains('Murabahah')) return (_pokok * 0.01 * _tenor).round(); // 1% flat/bln
-    if (widget.jenisAkad.contains('Mudharabah')) return (_pokok * 0.012 * _tenor).round(); // Proyeksi nisbah
-    return (_pokok * 0.008 * _tenor).round(); // Ujrah Ijarah
+    if (widget.jenisAkad.contains('Qardh')) return 0;
+    if (widget.jenisAkad.contains('Murabahah')) return (_pokok * 0.01 * _tenor).round();
+    if (widget.jenisAkad.contains('Mudharabah')) return (_pokok * 0.012 * _tenor).round();
+    return (_pokok * 0.008 * _tenor).round();
   }
 
   int get _totalKewajiban => _pokok + _estimasiMargin;
@@ -68,7 +67,7 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
             decoration: const InputDecoration(labelText: 'Nominal Pokok Pengajuan (Rp)', border: OutlineInputBorder()),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<int>(
+          DropdownButtonFormField(
             value: _tenor,
             decoration: const InputDecoration(labelText: 'Jangka Waktu Angsuran (Tenor)', border: OutlineInputBorder()),
             items: const [
@@ -77,10 +76,9 @@ class _FormAkadScreenState extends State<FormAkadScreen> {
               DropdownMenuItem(value: 12, child: Text('12 Bulan')),
               DropdownMenuItem(value: 24, child: Text('24 Bulan')),
             ],
-            onChanged: (v) => setState(() => _tenor = v ?? 6),
+            onChanged: (v) => setState(() => _tenor = (v as int?) ?? 6),
           ),
           const SizedBox(height: 20),
-          // Kartu Simulasi Angsuran
           Card(
             color: const Color(0xFFF9FBF9),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFF0F6B4E))),
@@ -167,11 +165,11 @@ class TransaksiListScreen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(trx['id'], style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                            Text('${trx['id']}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(color: const Color(0xFFE6F2EE), borderRadius: BorderRadius.circular(8)),
-                              child: Text(trx['status'], style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
+                              child: Text('${trx['status']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
                             ),
                           ],
                         ),
@@ -205,7 +203,7 @@ class TransaksiListScreen extends StatelessWidget {
 
 class DetailCicilanScreen extends StatelessWidget {
   final BmtController controller;
-  final Map<String, dynamic> trx;
+  final Map trx;
   const DetailCicilanScreen({super.key, required this.controller, required this.trx});
 
   @override
@@ -221,7 +219,7 @@ class DetailCicilanScreen extends StatelessWidget {
         children: [
           Card(
             child: ListTile(
-              title: Text(trx['akad'], style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text('${trx['akad']}', style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text('${trx['keperluan']}\nStatus: ${trx['status']}'),
               isThreeLine: true,
             ),

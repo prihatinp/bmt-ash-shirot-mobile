@@ -155,7 +155,6 @@ class HomeScreen extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Kartu Ringkasan Saldo
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -182,7 +181,6 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            // Banner Informasi BMT
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0xFFD4AF37))),

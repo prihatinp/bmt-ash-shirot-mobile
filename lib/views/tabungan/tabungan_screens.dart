@@ -32,9 +32,9 @@ class SimpananPokokScreen extends StatelessWidget {
           ...controller.riwayatSimpananPokok.map((item) => Card(
                 child: ListTile(
                   leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.check_circle, color: Color(0xFF0F6B4E))),
-                  title: Text(item['keterangan']!, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  title: Text('${item['keterangan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                   subtitle: Text('${item['tanggal']} • ${item['status']}'),
-                  trailing: Text(item['nominal']!, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                  trailing: Text('${item['nominal']}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                 ),
               )),
         ],
@@ -139,7 +139,7 @@ class _DepositoScreenState extends State<DepositoScreen> {
                   const SizedBox(height: 12),
                   TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penempatan (Rp)', border: OutlineInputBorder())),
                   const SizedBox(height: 12),
-                  DropdownButtonFormField<int>(
+                  DropdownButtonFormField(
                     value: _tenor,
                     decoration: const InputDecoration(labelText: 'Jangka Waktu / Tenor', border: OutlineInputBorder()),
                     items: const [
@@ -147,7 +147,7 @@ class _DepositoScreenState extends State<DepositoScreen> {
                       DropdownMenuItem(value: 6, child: Text('6 Bulan (Nisbah 65:35)')),
                       DropdownMenuItem(value: 12, child: Text('12 Bulan (Nisbah 70:30)')),
                     ],
-                    onChanged: (v) => setState(() => _tenor = v ?? 3),
+                    onChanged: (v) => setState(() => _tenor = (v as int?) ?? 3),
                   ),
                   const SizedBox(height: 16),
                   SizedBox(
@@ -218,14 +218,14 @@ class _PenarikanDanaScreenState extends State<PenarikanDanaScreen> {
           const SizedBox(height: 16),
           TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penarikan (Rp)', border: OutlineInputBorder())),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField(
             value: _metode,
             decoration: const InputDecoration(labelText: 'Metode Pencairan', border: OutlineInputBorder()),
             items: const [
               DropdownMenuItem(value: 'Ambil Tunai di Kantor BMT', child: Text('Ambil Tunai di Kantor BMT')),
               DropdownMenuItem(value: 'Transfer Rekening Bank', child: Text('Transfer Rekening Bank')),
             ],
-            onChanged: (v) => setState(() => _metode = v!),
+            onChanged: (v) => setState(() => _metode = v.toString()),
           ),
           const SizedBox(height: 12),
           TextField(controller: _tujuanCtrl, decoration: const InputDecoration(labelText: 'No. Rekening Bank / Keterangan', border: OutlineInputBorder())),
@@ -253,7 +253,7 @@ class _PenarikanDanaScreenState extends State<PenarikanDanaScreen> {
           ...widget.controller.riwayatPenarikan.map((r) => Card(
                 child: ListTile(
                   leading: const Icon(Icons.outbox, color: Color(0xFF0F6B4E)),
-                  title: Text(r['nominal']!, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  title: Text('${r['nominal']}', style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text('${r['metode']} (${r['tujuan']})\n${r['tanggal']} • ${r['status']}'),
                   isThreeLine: true,
                 ),

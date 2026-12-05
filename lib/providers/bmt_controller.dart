@@ -1,28 +1,25 @@
 import 'package:flutter/material.dart';
 
 class BmtController extends ChangeNotifier {
-  // Data Anggota
   String namaAnggota = "H. Ahmad Fauzi";
   String noAnggota = "BMT-2026-0084";
   String unitKerja = "Anggota Umum / Karyawan";
   String statusKyc = "Terverifikasi";
   String noHp = "0812-8899-4455";
 
-  // Saldo Keuangan
   int saldoTabungan = 4750000;
   int simpananPokok = 500000;
   int saldoDeposito = 0;
 
-  final List> riwayatSimpananPokok = [
+  final List riwayatSimpananPokok = [
     {'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Simpanan Pokok', 'nominal': 'Rp 500.000', 'status': 'Lunas'},
   ];
 
-  final List> daftarDeposito = [];
-  final List> riwayatPenarikan = [];
-  final List> riwayatPindahBuku = [];
+  final List daftarDeposito = [];
+  final List riwayatPenarikan = [];
+  final List riwayatPindahBuku = [];
 
-  // Daftar Pembiayaan Aktif (4 Akad)
-  final List> daftarPembiayaan = [
+  final List daftarPembiayaan = [
     {
       'id': 'PBY-2026-001',
       'akad': 'Jual Beli (Murabahah)',

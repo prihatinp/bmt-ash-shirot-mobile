@@ -11,7 +11,6 @@ class ProfileScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        // Kartu Anggota Digital BMT
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
@@ -22,11 +21,11 @@ class ProfileScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              const Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('KARTU ANGGOTA DIGITAL', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
-                  const Icon(Icons.qr_code_2, color: Colors.white, size: 36),
+                  Text('KARTU ANGGOTA DIGITAL', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
+                  Icon(Icons.qr_code_2, color: Colors.white, size: 36),
                 ],
               ),
               const SizedBox(height: 16),
