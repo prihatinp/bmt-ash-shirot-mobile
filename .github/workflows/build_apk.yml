@@ -27,9 +27,9 @@ jobs:
 
           cat << 'EOF' > pubspec.yaml
           name: bmt_ash_shirot
-          description: Aplikasi Mobile BMT Ash-Shirot Al Mustaqiem
+          description: Aplikasi Mobile BMT Ash-Shirot Al Mustaqiem (Trial TAMROH)
           publish_to: 'none'
-          version: 1.0.0+1
+          version: 1.0.0+2
 
           environment:
             sdk: '>=3.2.0 <4.0.0'
@@ -49,26 +49,156 @@ jobs:
               - assets/images/
           EOF
 
-      - name: Buat File State Management (Maal & Tamwil)
+      - name: Buat File State Management (41 Peserta TAMROH Trial, Tamwil & Maal)
         run: |
           cat << 'EOF' > lib/providers/bmt_controller.dart
           import 'package:flutter/material.dart';
 
           class BmtController extends ChangeNotifier {
             static const String taglineBmt = "Menjaga Amanah Umat, Menguatkan Kemandirian Ekonomi.";
+            static const String versiTrial = "v1.0.0-Trial (41 Peserta TAMROH)";
 
-            String namaAnggota = "Prihatin Purwadi";
-            String noAnggota = "BMT-2026-0084";
-            String jabatanUnit = "Section Head - PSP Engineering";
-            String statusKyc = "Terverifikasi";
-            String noHp = "0812-8899-4455";
+            // Daftar 41 Peserta Riil sesuai Laporan Transaksi Tabungan Umroh Yayasan (per 10 Nov 2026)
+            final List> databasePesertaTamroh = [
+              {'id': '190301', 'nama': 'ABDILAH ADI MARDANI', 'saldo': 8500000, 'masuk': 0},
+              {'id': '190304', 'nama': 'AJAT SUDRAJAT', 'saldo': 800000, 'masuk': 0},
+              {'id': '190305', 'nama': 'ALI TIYONO', 'saldo': 3500000, 'masuk': 0},
+              {'id': '190306', 'nama': 'ANANG PRASETYO', 'saldo': 1000000, 'masuk': 0},
+              {'id': '190308', 'nama': 'ARIK JUMIYANTO', 'saldo': 2040000, 'masuk': 0},
+              {'id': '190309', 'nama': 'BAHRUDIN', 'saldo': 400000, 'masuk': 0},
+              {'id': '190310', 'nama': 'BIBIT WIDODO', 'saldo': 47500000, 'masuk': 1500000},
+              {'id': '210298', 'nama': 'CARINI', 'saldo': 2500000, 'masuk': 0},
+              {'id': '190314', 'nama': 'DANANG WAHYUDI', 'saldo': 1800000, 'masuk': 0},
+              {'id': '190315', 'nama': 'DANI RUSDIANA', 'saldo': 1000000, 'masuk': 0},
+              {'id': '190316', 'nama': 'DANU KURNIAWAN', 'saldo': 500000, 'masuk': 0},
+              {'id': '190319', 'nama': 'DIDIT KURNIAWAN', 'saldo': 1000000, 'masuk': 0},
+              {'id': '190474', 'nama': 'DWI SETYONUGROHO', 'saldo': 7000000, 'masuk': 0},
+              {'id': '190322', 'nama': 'GUNTUR NUGROHO', 'saldo': 150000, 'masuk': 0},
+              {'id': '190323', 'nama': 'HASYIM MUBAROK', 'saldo': 10000000, 'masuk': 0},
+              {'id': '201297', 'nama': 'HERI PURWANTO', 'saldo': 1000000, 'masuk': 0},
+              {'id': '190326', 'nama': 'IYUS CAHYA SUMIRAT', 'saldo': 500000, 'masuk': 0},
+              {'id': '190332', 'nama': 'MUHAMMAD NOVAL', 'saldo': 25000000, 'masuk': 0},
+              {'id': '190478', 'nama': 'MARSINI', 'saldo': 18000000, 'masuk': 1000000},
+              {'id': '190333', 'nama': 'NUR ASYIK BUDIYANA', 'saldo': 3000000, 'masuk': 0},
+              {'id': '190336', 'nama': 'PONIJO', 'saldo': 3700000, 'masuk': 0},
+              {'id': '190338', 'nama': 'PRIHATIN PURWADI', 'saldo': 1500000, 'masuk': 0},
+              {'id': '190339', 'nama': 'RAHMAT AZIZ TAFTAZANI', 'saldo': 5000000, 'masuk': 0},
+              {'id': '190342', 'nama': 'RUBINGAN', 'saldo': 1000000, 'masuk': 0},
+              {'id': '190476', 'nama': 'RUDIYANTO', 'saldo': 400000, 'masuk': 0},
+              {'id': '200893', 'nama': 'SIGIT PURNOMO', 'saldo': 400000, 'masuk': 0},
+              {'id': '190346', 'nama': 'SITI NURJANAH', 'saldo': 1500000, 'masuk': 0},
+              {'id': '190350', 'nama': 'SUDARMAJI', 'saldo': 7600000, 'masuk': 0},
+              {'id': '190355', 'nama': 'SUHEDIANSAH', 'saldo': 0, 'masuk': 0},
+              {'id': '190354', 'nama': 'SUHARYANTO', 'saldo': 500000, 'masuk': 0},
+              {'id': '190356', 'nama': 'SUKAMTO', 'saldo': 2000000, 'masuk': 0},
+              {'id': '190360', 'nama': 'SURADIYANTO', 'saldo': 4900000, 'masuk': 0},
+              {'id': '190361', 'nama': 'SUTARTO', 'saldo': 5000000, 'masuk': 0},
+              {'id': '190362', 'nama': 'SUYONO (BCM)', 'saldo': 500000, 'masuk': 0},
+              {'id': '190363', 'nama': 'SUYONO (VILA MUTIARA)', 'saldo': 600000, 'masuk': 0},
+              {'id': '190365', 'nama': 'TONO BUDI HARTONO', 'saldo': 1500000, 'masuk': 0},
+              {'id': '200894', 'nama': 'TUTI ALAWIYAH', 'saldo': 100000, 'masuk': 0},
+              {'id': '190367', 'nama': 'WAHYU', 'saldo': 9000000, 'masuk': 0},
+              {'id': '190581', 'nama': 'UMAR SAID', 'saldo': 250000, 'masuk': 0},
+              {'id': '190477', 'nama': 'WASIKUN', 'saldo': 800000, 'masuk': 0},
+              {'id': '190783', 'nama': 'YUDI SUSANTO', 'saldo': 49800000, 'masuk': 0},
+            ];
+
+            String namaAnggota = "PRIHATIN PURWADI";
+            String noAnggota = "BMT-190338";
+            String idPesertaTamroh = "190338";
+            String jabatanUnit = "Peserta Trial TAMROH - Yayasan Ash-Shiroth";
+            String statusKyc = "Terverifikasi (Trial)";
+            String noHp = "0856-9217-4201";
+            String pinAktif = "123456";
             bool sembunyikanSaldo = false;
 
-            int saldoTabungan = 4750000;
+            int saldoTabungan = 0;
             int simpananPokok = 500000;
-            int simpananWajib = 1200000;
+            int simpananWajib = 100000;
             int saldoDeposito = 0;
-            int totalKontribusiZiswaf = 350000;
+
+            int saldoTamroh = 1500000;
+            int targetPaketUmroh = 28500000;
+            int totalPesertaTamrohYayasan = 41;
+            int totalKontribusiZiswaf = 0;
+
+            final List<dynamic> riwayatTamroh = [];
+            final List<dynamic> masukanTrial = [];
+
+            BmtController() {
+              _muatDataPeserta(databasePesertaTamroh.firstWhere((e) => e['id'] == '190338'));
+            }
+
+            void _muatDataPeserta(Map<String, dynamic> p) {
+              idPesertaTamroh = p['id'].toString();
+              namaAnggota = p['nama'].toString();
+              noAnggota = "BMT-$idPesertaTamroh";
+              saldoTamroh = p['saldo'] as int;
+              final int masukTerakhir = p['masuk'] as int;
+
+              saldoTabungan = 0;
+              saldoDeposito = 0;
+              totalKontribusiZiswaf = 0;
+              pinAktif = "123456";
+
+              riwayatTamroh.clear();
+              riwayatTamroh.add({
+                'tanggal': '10 Nov 2026',
+                'keterangan': 'Saldo Akhir Laporan Yayasan (ID $idPesertaTamroh)',
+                'masuk': saldoTamroh,
+                'keluar': 0,
+                'saldo': saldoTamroh,
+                'status': 'Terverifikasi Admin (Wakhit Syaifudin)',
+              });
+              if (masukTerakhir > 0) {
+                riwayatTamroh.add({
+                  'tanggal': 'Periode Okt–Nov 2026',
+                  'keterangan': 'Setoran Masuk Periode Laporan',
+                  'masuk': masukTerakhir,
+                  'keluar': 0,
+                  'saldo': saldoTamroh,
+                  'status': 'Tercatat di Buku Kas Umroh',
+                });
+              }
+
+              notifikasi.clear();
+              notifikasi.addAll([
+                {
+                  'judul': 'Selamat Datang Peserta Trial TAMROH',
+                  'pesan': 'Assalamu\'alaikum $namaAnggota (ID $idPesertaTamroh). Saldo TAMROH Anda per 10 Nov 2026 sebesar ${formatRupiah(saldoTamroh)} telah termuat.',
+                  'waktu': 'Hari ini',
+                  'dibaca': false,
+                },
+                {
+                  'judul': 'Panduan Uji Coba (Trial)',
+                  'pesan': 'Silakan cek kesesuaian saldo TAMROH Anda, coba simulasi pembiayaan/ZISWAF, dan kirim masukan melalui tombol Feedback Trial.',
+                  'waktu': 'Info Trial',
+                  'dibaca': true,
+                },
+              ]);
+            }
+
+            bool loginPesertaTamroh(String inputId, String inputPin) {
+              final bersihId = inputId.trim().toUpperCase().replaceAll('BMT-', '');
+              final idx = databasePesertaTamroh.indexWhere((e) => e['id'] == bersihId);
+              if (idx == -1) return false;
+              if (inputPin.trim().isEmpty) return false;
+              _muatDataPeserta(databasePesertaTamroh[idx]);
+              pinAktif = inputPin.trim();
+              notifyListeners();
+              return true;
+            }
+
+            void kirimMasukanTrial(String kategori, String isiMasukan) {
+              masukanTrial.insert(0, {
+                'peserta': '$namaAnggota ($idPesertaTamroh)',
+                'kategori': kategori,
+                'pesan': isiMasukan,
+                'waktu': 'Baru saja',
+              });
+              tambahNotif('Masukan Trial Tersimpan', 'Terima kasih $namaAnggota, masukan ($kategori) telah dicatat untuk evaluasi pengurus.');
+              notifyListeners();
+            }
 
             final List<dynamic> filosofiLogoItems = [
               {
@@ -93,10 +223,7 @@ jobs:
               },
             ];
 
-            final List<dynamic> riwayatZiswaf = [
-              {'jenis': 'Infak & Sedekah', 'program': 'Jumat Berkah & Santunan Yatim', 'nominal': 150000, 'tanggal': '28 Nov 2026', 'metode': 'Potong Saldo Tabungan'},
-              {'jenis': 'Zakat Penghasilan', 'program': 'Zakat Profesi Bulanan (2,5%)', 'nominal': 200000, 'tanggal': '01 Nov 2026', 'metode': 'Transfer Rekening Maal'},
-            ];
+            final List<dynamic> riwayatZiswaf = [];
 
             final List<dynamic> laporanPenyaluranMaal = [
               {
@@ -124,35 +251,43 @@ jobs:
 
             final List<dynamic> promoBanner = [
               {
+                'judul': 'TAMROH - Tabungan Umroh Berencana',
+                'subjudul': '41 Peserta Aktif Yayasan Ash-Shiroth. Cek saldo & progres umroh Anda!',
+                'kategori': 'PROGRAM BERJALAN',
+                'warna': 0xFF0F6B4E,
+                'deskripsi': 'Tabungan Umroh (TAMROH) membantu jamaah merencanakan biaya ibadah umroh secara bertahap dengan akad Wadiah Yad Dhamanah / Mudharabah yang aman dan terpantau transparan.',
+                'syarat': '1. Terdaftar sebagai peserta TAMROH (ID Peserta Yayasan/BMT).\n2. Setoran fleksibel mulai Rp 100.000.\n3. Saldo & mutasi terverifikasi Admin Tabungan Umroh.',
+                'aksiRoute': 'tamroh',
+              },
+              {
                 'judul': 'Deposito Syariah Bagi Hasil 70:30',
                 'subjudul': 'Investasi aman & berkah sesuai prinsip Mudharabah Mutlaqah.',
                 'kategori': 'BAITUT TAMWIL',
-                'warna': 0xFF0F6B4E,
+                'warna': 0xFF1B5E20,
                 'deskripsi': 'Tempatkan dana simpanan berjangka Anda di BMT Ash-Shirot Al Mustaqiem dengan pilihan tenor 3, 6, hingga 12 bulan. Bebas riba dan dikelola pada sektor usaha halal anggota.',
-                'syarat': '1. Anggota aktif BMT terverifikasi KYC.\n2. Minimal penempatan Rp 500.000.\n3. Menyetujui akad Mudharabah Mutlaqah.',
+                'syarat': '1. Anggota aktif BMT.\n2. Minimal penempatan Rp 500.000.\n3. Menyetujui akad Mudharabah Mutlaqah.',
                 'aksiRoute': 'deposito',
               },
               {
                 'judul': 'Tunaikan Zakat & Infak via Aplikasi',
                 'subjudul': 'Pembukuan Baitul Maal terpisah 100% untuk mustahik & dakwah.',
                 'kategori': 'BAITUL MAAL (ZISWAF)',
-                'warna': 0xFF1B5E20,
-                'deskripsi': 'Salurkan Zakat Penghasilan, Zakat Maal, Infak rutin, dan Wakaf Tunai dengan mudah. Dana Baitul Maal dikelola terpisah dari kas bisnis koperasi dan disalurkan langsung kepada yang berhak.',
-                'syarat': '1. Dapat memotong langsung saldo tabungan atau transfer.\n2. Bukti setor & laporan penyaluran transparan di aplikasi.',
-                'aksiRoute': 'zakat',
-              },
-              {
-                'judul': 'Pembiayaan Qardhul Hasan 0% Margin',
-                'subjudul': 'Pinjaman kebajikan/talangan darurat tanpa tambahan bunga.',
-                'kategori': 'SOSIAL & TAMWIL',
                 'warna': 0xFF004D40,
-                'deskripsi': 'Fasilitas dana talangan khusus anggota BMT untuk kebutuhan mendesak dengan pengembalian murni sesuai pokok pinjaman.',
-                'syarat': '1. Minimal keanggotaan aktif 3 bulan.\n2. Tenor pengembalian 3 s.d. 12 bulan.\n3. Tanpa biaya tambahan margin.',
-                'aksiRoute': 'qardh',
+                'deskripsi': 'Salurkan Zakat Penghasilan, Zakat Maal, Infak rutin, dan Wakaf Tunai dengan mudah. Dana Baitul Maal dikelola terpisah dari kas bisnis koperasi.',
+                'syarat': '1. Dapat memotong saldo tabungan atau transfer rekening Maal.\n2. Bukti setor & laporan penyaluran transparan di aplikasi.',
+                'aksiRoute': 'zakat',
               },
             ];
 
             final List<dynamic> katalogProduk = [
+              {
+                'nama': 'TAMROH (Tabungan Umroh Yayasan & BMT)',
+                'kategori': 'Tamwil (Simpanan Berencana)',
+                'ringkasan': 'Program tabungan ibadah umroh yang telah berjalan bersama Yayasan Ash-Shiroth Al-Mustaqiem.',
+                'detail': 'Memudahkan jamaah mengumpulkan biaya perjalanan ibadah umroh secara terencana, tercatat dengan nomor ID Peserta resmi, dan bebas riba.',
+                'syarat': 'Setoran awal ringan, setoran lanjutan bebas waktu dan nominal.',
+                'aksiRoute': 'tamroh',
+              },
               {
                 'nama': 'Simpanan Pokok & Wajib',
                 'kategori': 'Tamwil (Simpanan)',
@@ -178,14 +313,6 @@ jobs:
                 'aksiRoute': 'murabahah',
               },
               {
-                'nama': 'Pembiayaan Modal Usaha (Mudharabah)',
-                'kategori': 'Tamwil (Pembiayaan)',
-                'ringkasan': 'Permodalan usaha produktif UMKM dengan sistem bagi hasil.',
-                'detail': 'Kerja sama permodalan usaha di mana BMT menyediakan modal dan anggota bertindak sebagai pengelola usaha sesuai nisbah.',
-                'syarat': 'Memiliki usaha produktif berjalan.',
-                'aksiRoute': 'mudharabah',
-              },
-              {
                 'nama': 'Zakat, Infak, Sedekah & Wakaf (ZISWAF)',
                 'kategori': 'Baitul Maal (Sosial)',
                 'ringkasan': 'Penghimpunan & penyaluran dana umat terpisah dari kas bisnis.',
@@ -196,6 +323,11 @@ jobs:
             ];
 
             final List<dynamic> infoBeritaBmt = [
+              {
+                'judul': 'Uji Coba (Trial) Aplikasi BMT untuk 41 Peserta TAMROH',
+                'tanggal': '06 Des 2026',
+                'isi': 'Seluruh 41 peserta aktif Tabungan Umroh Yayasan Ash-Shiroth Al-Mustaqiem dapat masuk menggunakan ID Peserta masing-masing untuk memverifikasi saldo dan menguji fitur aplikasi sebelum rilis umum.',
+              },
               {
                 'judul': 'Sinergi Yayasan & BMT Ash-Shirot Al-Mustaqiem',
                 'tanggal': '05 Des 2026',
@@ -208,36 +340,17 @@ jobs:
               },
             ];
 
-            final List<dynamic> notifikasi = [
-              {'judul': 'Selamat Datang di BMT Mobile', 'pesan': 'Akun anggota BMT Ash-Shirot Al Mustaqiem Anda telah aktif.', 'waktu': 'Hari ini', 'dibaca': false},
-              {'judul': 'Laporan Penyaluran Baitul Maal', 'pesan': 'Beasiswa santri & santunan dhuafa bulan ini telah tersalurkan.', 'waktu': 'Kemarin', 'dibaca': true},
-            ];
+            final List<dynamic> notifikasi = [];
 
             final List<dynamic> riwayatSimpanan = [
-              {'jenis': 'Simpanan Pokok', 'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Keanggotaan', 'nominal': 500000, 'status': 'Lunas'},
-              {'jenis': 'Simpanan Wajib', 'tanggal': '01 Nov 2026', 'keterangan': 'Iuran Wajib Bulan November', 'nominal': 100000, 'status': 'Lunas'},
-              {'jenis': 'Simpanan Wajib', 'tanggal': '01 Des 2026', 'keterangan': 'Iuran Wajib Bulan Desember', 'nominal': 100000, 'status': 'Lunas'},
+              {'jenis': 'Simpanan Pokok', 'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Keanggotaan', 'nominal': 500000, 'status': 'Simulasi Trial'},
+              {'jenis': 'Simpanan Wajib', 'tanggal': '01 Des 2026', 'keterangan': 'Iuran Wajib Bulanan', 'nominal': 100000, 'status': 'Simulasi Trial'},
             ];
 
             final List<dynamic> daftarDeposito = [];
             final List<dynamic> riwayatPenarikan = [];
             final List<dynamic> riwayatPindahBuku = [];
-
-            final List<dynamic> daftarPembiayaan = [
-              {
-                'id': 'PBY-2026-001',
-                'akad': 'Jual Beli (Murabahah)',
-                'keperluan': 'Pengadaan Kendaraan Operasional',
-                'pokok': 12000000,
-                'margin': 1440000,
-                'total': 13440000,
-                'tenor': 12,
-                'cicilanPerBulan': 1120000,
-                'terbayarBulan': 3,
-                'status': 'Aktif Berjalan',
-                'tanggal': '10 Sep 2026',
-              }
-            ];
+            final List<dynamic> daftarPembiayaan = [];
 
             void toggleSaldo() {
               sembunyikanSaldo = !sembunyikanSaldo;
@@ -260,17 +373,49 @@ jobs:
               notifikasi.insert(0, {'judul': judul, 'pesan': pesan, 'waktu': 'Baru saja', 'dibaca': false});
             }
 
+            bool setorTamroh({
+              required int nominal,
+              required String metode,
+              required bool potongSaldoTabungan,
+            }) {
+              if (nominal <= 0) return false;
+              if (potongSaldoTabungan) {
+                if (saldoTabungan < nominal) return false;
+                saldoTabungan -= nominal;
+              }
+              saldoTamroh += nominal;
+              riwayatTamroh.insert(0, {
+                'tanggal': '06 Des 2026',
+                'keterangan': 'Simulasi Setoran TAMROH ($metode)',
+                'masuk': nominal,
+                'keluar': 0,
+                'saldo': saldoTamroh,
+                'status': potongSaldoTabungan ? 'Berhasil (Potong Tabungan)' : 'Menunggu Konfirmasi Transfer Admin',
+              });
+              tambahNotif('Setoran TAMROH Dicatat', 'Simulasi setoran Tabungan Umroh sebesar ${formatRupiah(nominal)} dicatat. Saldo TAMROH kini ${formatRupiah(saldoTamroh)}.');
+              notifyListeners();
+              return true;
+            }
+
             String jawabAiBmt(String pertanyaan) {
               final q = pertanyaan.toLowerCase().trim();
 
-              if (q.contains('saldo') || q.contains('tabungan') || q.contains('rekening') || q.contains('simpanan saya')) {
-                final totalSimpanan = simpananPokok + simpananWajib;
-                return 'Assalamu\'alaikum $namaAnggota ($noAnggota).\n\n'
-                    'Berikut ringkasan dana Anda saat ini:\n'
-                    '• Saldo Tabungan (Tamwil): ${formatRupiah(saldoTabungan)}\n'
-                    '• Simpanan Pokok & Wajib: ${formatRupiah(totalSimpanan)}\n'
-                    '• Deposito Syariah: ${formatRupiah(saldoDeposito)}\n'
-                    '• Kontribusi ZISWAF (Maal): ${formatRupiah(totalKontribusiZiswaf)}';
+              if (q.contains('umroh') || q.contains('tamroh') || q.contains('saldo')) {
+                final persen = ((saldoTamroh / targetPaketUmroh) * 100).toStringAsFixed(1);
+                return 'Informasi TAMROH (Tabungan Umroh) Anda:\n\n'
+                    '• Nama Peserta: $namaAnggota\n'
+                    '• ID Peserta Yayasan: $idPesertaTamroh\n'
+                    '• Saldo TAMROH Tercatat: ${formatRupiah(saldoTamroh)} ($persen% dari estimasi paket ${formatRupiah(targetPaketUmroh)})\n'
+                    '• Total Peserta Aktif Yayasan: $totalPesertaTamrohYayasan jamaah\n\n'
+                    'Jika ada selisih pencatatan pada mode Trial ini, silakan laporkan melalui tombol "Kirim Masukan Trial" di Beranda.';
+              }
+
+              if (q.contains('trial') || q.contains('uji coba') || q.contains('cara') || q.contains('panduan')) {
+                return 'Panduan Uji Coba (Trial) Peserta TAMROH:\n\n'
+                    '1. Pastikan Nama & Saldo TAMROH Anda sesuai laporan 10 Nov 2026.\n'
+                    '2. Coba fitur simulasi setoran TAMROH, simulasi 4 akad pembiayaan, dan kalkulator Zakat.\n'
+                    '3. Transaksi pada versi Trial ini bersifat simulasi dan tidak mengubah kas riil.\n'
+                    '4. Ketuk "Kirim Masukan Trial" di Beranda jika menemukan kendala atau usulan fitur.';
               }
 
               if (q.contains('deposito') || q.contains('nisbah') || q.contains('bagi hasil')) {
@@ -278,67 +423,35 @@ jobs:
                     '• Minimal penempatan: Rp 500.000\n'
                     '• Tenor 3 Bulan: Nisbah 60% Anggota : 40% BMT\n'
                     '• Tenor 6 Bulan: Nisbah 65% Anggota : 35% BMT\n'
-                    '• Tenor 12 Bulan: Nisbah 70% Anggota : 30% BMT\n\n'
-                    'Anda dapat membukanya langsung melalui menu "Deposito Syariah" di Beranda.';
+                    '• Tenor 12 Bulan: Nisbah 70% Anggota : 30% BMT';
               }
 
               if (q.contains('akad') || q.contains('pinjam') || q.contains('pembiayaan') || q.contains('murabahah') || q.contains('qardh') || q.contains('mudharabah') || q.contains('ijarah')) {
                 return 'BMT Ash-Shirot Al Mustaqiem menyediakan 4 akad pembiayaan syariah:\n\n'
-                    '1. Qardhul Hasan (Hutang Kebajikan): Pinjaman talangan 0% margin/bunga, pengembalian murni sesuai pokok.\n'
-                    '2. Murabahah (Jual Beli): Pengadaan barang/kendaraan dengan harga pokok + margin tetap yang disepakati di awal.\n'
-                    '3. Mudharabah (Modal Usaha): Permodalan usaha UMKM dengan sistem bagi hasil sesuai keuntungan.\n'
-                    '4. Ijarah (Jasa/Sewa): Pembiayaan manfaat jasa pendidikan, kesehatan, atau sewa tempat dengan imbalan ujrah.\n\n'
-                    'Pilih salah satu ikon akad di Beranda untuk melihat simulasi angsuran otomatis.';
+                    '1. Qardhul Hasan (Hutang Kebajikan): Pinjaman talangan 0% margin/bunga.\n'
+                    '2. Murabahah (Jual Beli): Pengadaan barang dengan harga pokok + margin tetap di awal.\n'
+                    '3. Mudharabah (Modal Usaha): Permodalan usaha UMKM dengan sistem bagi hasil.\n'
+                    '4. Ijarah (Jasa/Sewa): Pembiayaan manfaat jasa pendidikan, kesehatan, atau sewa.';
               }
 
-              if (q.contains('angsuran') || q.contains('cicilan') || q.contains('lunas') || q.contains('tagihan')) {
-                if (daftarPembiayaan.isEmpty) {
-                  return 'Saat ini Anda belum memiliki fasilitas pembiayaan aktif.';
-                }
-                final p = daftarPembiayaan.first;
-                return 'Status pembiayaan terbaru Anda (${p['id']}):\n'
-                    '• Akad: ${p['akad']}\n'
-                    '• Keperluan: ${p['keperluan']}\n'
-                    '• Angsuran: ${formatRupiah(p['cicilanPerBulan'])} / bulan\n'
-                    '• Progres: ${p['terbayarBulan']} dari ${p['tenor']} bulan (${p['status']})\n\n'
-                    'Anda bisa membayar cicilan atau mengajukan pelunasan melalui tab "Transaksi".';
+              if (q.contains('zakat') || q.contains('infak') || q.contains('sedekah') || q.contains('wakaf') || q.contains('maal')) {
+                return 'Dana Baitul Maal dikelola terpisah 100% dari kas bisnis koperasi untuk beasiswa yatim, santunan dhuafa, dan dana kebajikan:\n\n'
+                    '• Zakat Penghasilan: 2,5% jika mencapai nisab (setara Rp 7.140.000/bulan).\n'
+                    '• Infak, Sedekah & Wakaf Tunai: Bebas nominal.';
               }
 
-              if (q.contains('zakat') || q.contains('infak') || q.contains('sedekah') || q.contains('wakaf') || q.contains('maal') || q.contains('nisab')) {
-                return 'Dana Baitul Maal dikelola terpisah 100% dari kas bisnis koperasi dan disalurkan untuk beasiswa yatim, santunan dhuafa, serta dana kebajikan:\n\n'
-                    '• Zakat Penghasilan: 2,5% jika penghasilan mencapai nisab (setara Rp 7.140.000/bulan).\n'
-                    '• Infak, Sedekah & Wakaf Tunai: Bebas nominal, dapat memotong langsung saldo tabungan.\n\n'
-                    'Silakan gunakan menu "Kalkulator & Bayar Zakat" atau "Infak & Sedekah" di Beranda.';
-              }
-
-              if (q.contains('simpanan pokok') || q.contains('simpanan wajib') || q.contains('syarat anggota') || q.contains('daftar')) {
-                return 'Ketentuan Simpanan Dasar Anggota BMT Ash-Shirot Al Mustaqiem:\n\n'
-                    '• Simpanan Pokok: Rp 500.000 (dibayarkan 1x saat pendaftaran anggota).\n'
-                    '• Simpanan Wajib: Rp 100.000 (disetorkan rutin setiap bulan).\n'
-                    '• Anggota aktif berhak mendapatkan Sisa Hasil Usaha (SHU) tahunan sesuai partisipasi transaksi.';
-              }
-
-              if (q.contains('filosofi') || q.contains('logo') || q.contains('tagline') || q.contains('arti')) {
+              if (q.contains('filosofi') || q.contains('logo') || q.contains('tagline')) {
                 return 'Tagline BMT Ash-Shiroth Al-Mustaqiem:\n'
                     '"$taglineBmt"\n\n'
-                    'Simbol logo memadukan Bintang Segi Delapan (pilar Maal & Tamwil), Mihrab (landasan syariah), Panah Emas (pertumbuhan ekonomi halal), dan Jalur Lurus menuju gerbang (Ash-Shiroth Al-Mustaqiem). Detail lengkapnya tersedia di menu Profil > Filosofi Logo.';
+                    'Simbol logo memadukan Bintang Segi Delapan (pilar Maal & Tamwil), Mihrab (landasan syariah), Panah Emas (pertumbuhan ekonomi halal), dan Jalur Lurus menuju gerbang (Ash-Shiroth Al-Mustaqiem).';
               }
 
-              if (q.contains('rat') || q.contains('jadwal') || q.contains('kantor') || q.contains('admin') || q.contains('kontak')) {
-                return 'Informasi Kelembagaan BMT Ash-Shirot Al Mustaqiem:\n\n'
-                    '• Rapat Anggota Tahunan (RAT) Buku 2026 dijadwalkan pada pekan ketiga Januari 2027.\n'
-                    '• BMT beroperasi di bawah naungan Yayasan Ash-Shirot Al-Mustaqiem.\n'
-                    '• Layanan pencairan tunai dan konsultasi akad dilayani setiap hari kerja pukul 08.00–16.00 WIB.';
-              }
-
-              return 'Terima kasih atas pertanyaan Anda. Saya adalah Asisten Virtual BMT Ash-Shirot Al Mustaqiem.\n\n'
-                  'Saya siap membantu menjelaskan:\n'
-                  '• Cek ringkasan saldo & simpanan Anda\n'
-                  '• Simulasi & syarat 4 akad pembiayaan (Qardh, Murabahah, Mudharabah, Ijarah)\n'
-                  '• Nisbah Deposito Syariah\n'
-                  '• Perhitungan Zakat, Infak & Wakaf (Baitul Maal)\n'
-                  '• Filosofi logo, tagline, dan jadwal RAT\n\n'
-                  'Silakan ketik topik yang ingin Anda tanyakan!';
+              return 'Assalamu\'alaikum $namaAnggota (ID $idPesertaTamroh). Saya Asisten AI BMT Ash-Shirot Al Mustaqiem.\n\n'
+                  'Silakan tanyakan seputar:\n'
+                  '• Saldo & rincian TAMROH (Tabungan Umroh)\n'
+                  '• Panduan uji coba (Trial) aplikasi\n'
+                  '• 4 akad pembiayaan & Deposito Syariah\n'
+                  '• Zakat, Infak & Wakaf (Baitul Maal)';
             }
 
             bool salurkanZiswaf({
@@ -357,10 +470,10 @@ jobs:
                 'jenis': jenis,
                 'program': program,
                 'nominal': nominal,
-                'tanggal': '05 Des 2026',
+                'tanggal': '06 Des 2026',
                 'metode': potongSaldoTabungan ? 'Potong Saldo Tabungan' : 'Transfer Rekening Maal',
               });
-              tambahNotif('Setoran $jenis Diterima', 'Jazakumullahu khairan. $jenis sebesar ${formatRupiah(nominal)} untuk $program tercatat di kas Baitul Maal.');
+              tambahNotif('Simulasi $jenis Dicatat', '$jenis sebesar ${formatRupiah(nominal)} untuk $program tercatat di simulasi Baitul Maal.');
               notifyListeners();
               return true;
             }
@@ -368,13 +481,13 @@ jobs:
             void ajukanDeposito({required int nominal, required int tenorBulan, required String nisbah}) {
               saldoDeposito += nominal;
               daftarDeposito.insert(0, {
-                'tanggal': '05 Des 2026',
+                'tanggal': '06 Des 2026',
                 'nominal': formatRupiah(nominal),
                 'tenor': '$tenorBulan Bulan',
                 'nisbah': nisbah,
-                'status': 'Aktif (Akad Disetujui)',
+                'status': 'Aktif (Simulasi Trial)',
               });
-              tambahNotif('Deposito Syariah Aktif', 'Penempatan ${formatRupiah(nominal)} tenor $tenorBulan bulan berhasil.');
+              tambahNotif('Simulasi Deposito Syariah', 'Penempatan ${formatRupiah(nominal)} tenor $tenorBulan bulan berhasil disimulasikan.');
               notifyListeners();
             }
 
@@ -382,7 +495,7 @@ jobs:
               if (nominal > saldoTabungan || nominal <= 0) return false;
               saldoTabungan -= nominal;
               riwayatPenarikan.insert(0, {
-                'tanggal': '05 Des 2026',
+                'tanggal': '06 Des 2026',
                 'nominal': formatRupiah(nominal),
                 'metode': metode,
                 'tujuan': tujuan,
@@ -397,7 +510,7 @@ jobs:
               if (nominal > saldoTabungan || nominal <= 0) return false;
               saldoTabungan -= nominal;
               riwayatPindahBuku.insert(0, {
-                'tanggal': '05 Des 2026',
+                'tanggal': '06 Des 2026',
                 'nominal': formatRupiah(nominal),
                 'penerima': '$namaPenerima ($noRekTujuan)',
                 'catatan': catatan.isEmpty ? '-' : catatan,
@@ -417,7 +530,7 @@ jobs:
             }) {
               final total = pokok + margin;
               final cicilan = (total / tenor).round();
-              final nomor = 'PBY-2026-00${daftarPembiayaan.length + 1}';
+              final nomor = 'PBY-TRIAL-00${daftarPembiayaan.length + 1}';
               daftarPembiayaan.insert(0, {
                 'id': nomor,
                 'akad': akad,
@@ -428,10 +541,10 @@ jobs:
                 'tenor': tenor,
                 'cicilanPerBulan': cicilan,
                 'terbayarBulan': 0,
-                'status': 'Menunggu Approval',
-                'tanggal': '05 Des 2026',
+                'status': 'Simulasi Trial',
+                'tanggal': '06 Des 2026',
               });
-              tambahNotif('Pengajuan Pembiayaan Terkirim', 'Nomor $nomor ($akad) menunggu persetujuan pengurus.');
+              tambahNotif('Simulasi Pembiayaan Terkirim', 'Nomor $nomor ($akad) masuk daftar simulasi Transaksi.');
               notifyListeners();
             }
 
@@ -482,21 +595,25 @@ jobs:
             final _msgCtrl = TextEditingController();
             final _scrollCtrl = ScrollController();
 
-           final List<dynamic> _messages = [
-              {
+            final List<dynamic> _messages = [];
+
+            @override
+            void initState() {
+              super.initState();
+              _messages.add({
                 'sender': 'bot',
-                'text': 'Assalamu\'alaikum warahmatullahi wabarakatuh.\n\nSaya Asisten AI BMT Ash-Shirot Al Mustaqiem ("${BmtController.taglineBmt}"). Ada yang bisa saya bantu seputar simpanan, 4 akad pembiayaan, deposito syariah, atau ZISWAF?',
+                'text': 'Assalamu\'alaikum ${widget.controller.namaAnggota} (ID ${widget.controller.idPesertaTamroh}).\n\nSaya Asisten AI BMT Ash-Shirot Al Mustaqiem ("${BmtController.taglineBmt}"). Silakan tanyakan saldo TAMROH, panduan uji coba (Trial), 4 akad pembiayaan, atau ZISWAF.',
                 'time': 'Sekarang',
-              },
-            ];
+              });
+            }
 
             final List<String> _pertanyaanCepat = [
-              'Cek saldo & simpanan saya',
+              'Cek saldo TAMROH saya',
+              'Panduan uji coba (Trial)',
               'Apa saja 4 akad pembiayaan?',
               'Nisbah Deposito Syariah',
               'Cara hitung & bayar Zakat',
-              'Status angsuran saya',
-              'Filosofi logo & jadwal RAT',
+              'Filosofi logo BMT',
             ];
 
             void _kirimPesan(String teks) {
@@ -589,7 +706,7 @@ jobs:
                                       ),
                                     ),
                                   Text(
-                                    msg['text'] ?? '',
+                                    '${msg['text']}',
                                     style: TextStyle(
                                       color: isUser ? Colors.white : Colors.black87,
                                       fontSize: 13.2,
@@ -637,7 +754,7 @@ jobs:
                                 textInputAction: TextInputAction.send,
                                 onSubmitted: _kirimPesan,
                                 decoration: InputDecoration(
-                                  hintText: 'Tulis pertanyaan seputar BMT...',
+                                  hintText: 'Tulis pertanyaan seputar TAMROH / BMT...',
                                   hintStyle: const TextStyle(fontSize: 13),
                                   filled: true,
                                   fillColor: const Color(0xFFF4F7F5),
@@ -683,7 +800,7 @@ jobs:
           class _ZakatScreenState extends State<ZakatScreen> {
             final _penghasilanCtrl = TextEditingController(text: '10000000');
             String _jenisZakat = 'Zakat Penghasilan (Profesi)';
-            bool _potongSaldo = true;
+            bool _potongSaldo = false;
 
             int get _penghasilan => int.tryParse(_penghasilanCtrl.text.replaceAll('.', '')) ?? 0;
             bool get _wajibZakat => _penghasilan >= 7140000;
@@ -755,7 +872,7 @@ jobs:
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Potong langsung dari Saldo Tabungan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                      subtitle: Text('Saldo tersedia: ${widget.controller.formatRupiah(widget.controller.saldoTabungan)}'),
+                      subtitle: Text('Jika OFF: Transfer Rekening Baitul Maal (Saldo Tabungan: ${widget.controller.formatRupiah(widget.controller.saldoTabungan)})'),
                       value: _potongSaldo,
                       onChanged: (v) => setState(() => _potongSaldo = v),
                     ),
@@ -772,13 +889,13 @@ jobs:
                             potongSaldoTabungan: _potongSaldo,
                           );
                           if (!ok) {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan tidak mencukupi atau nominal 0')));
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan tidak mencukupi (matikan potong saldo untuk simulasi transfer)')));
                             return;
                           }
                           Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Jazakumullahu khairan, Zakat Anda telah tercatat di Baitul Maal!')));
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Jazakumullahu khairan, simulasi Zakat Anda tercatat!')));
                         },
-                        child: const Text('TUNAIKAN ZAKAT SEKARANG', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text('SIMULASI TUNAIKAN ZAKAT', style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],
@@ -799,7 +916,7 @@ jobs:
           class _InfakWakafScreenState extends State<InfakWakafScreen> {
             final _nominalCtrl = TextEditingController(text: '50000');
             late String _program;
-            bool _potongSaldo = true;
+            bool _potongSaldo = false;
 
             @override
             void initState() {
@@ -855,7 +972,7 @@ jobs:
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Potong langsung dari Saldo Tabungan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                      subtitle: Text('Saldo tersedia: ${widget.controller.formatRupiah(widget.controller.saldoTabungan)}'),
+                      subtitle: Text('Jika OFF: Transfer Rekening Baitul Maal (Saldo: ${widget.controller.formatRupiah(widget.controller.saldoTabungan)})'),
                       value: _potongSaldo,
                       onChanged: (v) => setState(() => _potongSaldo = v),
                     ),
@@ -873,26 +990,29 @@ jobs:
                             potongSaldoTabungan: _potongSaldo,
                           );
                           if (!ok) {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Periksa nominal dan kecukupan saldo tabungan')));
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Periksa nominal atau matikan potong saldo tabungan')));
                             return;
                           }
                           Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Alhamdulillah, setoran ${widget.isWakaf ? "Wakaf" : "Infak"} Anda telah diterima!')));
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Alhamdulillah, simulasi ${widget.isWakaf ? "Wakaf" : "Infak"} Anda dicatat!')));
                         },
-                        child: Text(widget.isWakaf ? 'IKRAR & SETOR WAKAF TUNAI' : 'SALURKAN INFAK SEKARANG', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        child: Text(widget.isWakaf ? 'SIMULASI SETOR WAKAF TUNAI' : 'SIMULASI SALURKAN INFAK', style: const TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
                     const SizedBox(height: 24),
                     const Text('Riwayat Kontribusi ZISWAF Anda', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
-                    ...widget.controller.riwayatZiswaf.map((z) => Card(
-                          child: ListTile(
-                            leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.volunteer_activism, color: Color(0xFF0F6B4E))),
-                            title: Text('${z['jenis']} - ${z['program']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                            subtitle: Text('${z['tanggal']} • ${z['metode']}'),
-                            trailing: Text(widget.controller.formatRupiah(z['nominal']), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
-                          ),
-                        )),
+                    if (widget.controller.riwayatZiswaf.isEmpty)
+                      const Text('Belum ada simulasi ZISWAF pada sesi ini.', style: TextStyle(color: Colors.black54, fontSize: 12.5))
+                    else
+                      ...widget.controller.riwayatZiswaf.map((z) => Card(
+                            child: ListTile(
+                              leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.volunteer_activism, color: Color(0xFF0F6B4E))),
+                              title: Text('${z['jenis']} - ${z['program']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                              subtitle: Text('${z['tanggal']} • ${z['metode']}'),
+                              trailing: Text(widget.controller.formatRupiah(z['nominal']), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                            ),
+                          )),
                   ],
                 ),
               );
@@ -916,7 +1036,7 @@ jobs:
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Total Kontribusi ZISWAF Anda', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+                          const Text('Total Simulasi Kontribusi ZISWAF Anda', style: TextStyle(color: Colors.white70, fontSize: 12.5)),
                           const SizedBox(height: 4),
                           Text(controller.formatRupiah(controller.totalKontribusiZiswaf), style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 24, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 6),
@@ -958,11 +1078,164 @@ jobs:
           }
           EOF
 
-      - name: Buat Modul Simpanan & Tabungan
+      - name: Buat Modul Simpanan, TAMROH (Tabungan Umroh) & Tabungan
         run: |
           cat << 'EOF' > lib/views/tabungan/tabungan_screens.dart
           import 'package:flutter/material.dart';
           import '../../providers/bmt_controller.dart';
+
+          class TabunganUmrohScreen extends StatefulWidget {
+            final BmtController controller;
+            const TabunganUmrohScreen({super.key, required this.controller});
+
+            @override
+            State<TabunganUmrohScreen> createState() => _TabunganUmrohScreenState();
+          }
+
+          class _TabunganUmrohScreenState extends State<TabunganUmrohScreen> {
+            final _nominalCtrl = TextEditingController(text: '500000');
+            bool _potongSaldoTabungan = false;
+
+            @override
+            Widget build(BuildContext context) {
+              return ListenableBuilder(
+                listenable: widget.controller,
+                builder: (context, _) {
+                  final saldo = widget.controller.saldoTamroh;
+                  final target = widget.controller.targetPaketUmroh;
+                  final double rasio = (saldo / target).clamp(0.0, 1.0);
+                  final String persenText = (rasio * 100).toStringAsFixed(1);
+
+                  return Scaffold(
+                    appBar: AppBar(title: const Text('TAMROH (Tabungan Umroh)')),
+                    body: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0F6B4E),
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3))],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text('TABUNGAN UMROH YAYASAN', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12)),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(6)),
+                                    child: Text('ID Peserta: ${widget.controller.idPesertaTamroh}', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text(widget.controller.formatRupiah(saldo), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
+                              const SizedBox(height: 4),
+                              Text('Peserta: ${widget.controller.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 14),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: LinearProgressIndicator(
+                                  value: rasio,
+                                  minHeight: 9,
+                                  backgroundColor: Colors.white24,
+                                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Progres: $persenText%', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                  Text('Estimasi Paket: ${widget.controller.formatRupiah(target)}', style: const TextStyle(color: Colors.white70, fontSize: 11.5)),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Simulasi Tambah Setoran TAMROH', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                                const SizedBox(height: 4),
+                                const Text('Gunakan form ini untuk menguji pencatatan setoran umroh.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: _nominalCtrl,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(labelText: 'Nominal Setoran Umroh (Rp)', border: OutlineInputBorder()),
+                                ),
+                                const SizedBox(height: 10),
+                                Wrap(
+                                  spacing: 8,
+                                  children: [250000, 500000, 1000000, 2500000].map((nom) {
+                                    return ActionChip(
+                                      label: Text(widget.controller.formatRupiah(nom), style: const TextStyle(fontSize: 11.5)),
+                                      onPressed: () => setState(() => _nominalCtrl.text = nom.toString()),
+                                    );
+                                  }).toList(),
+                                ),
+                                const SizedBox(height: 8),
+                                SwitchListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text('Potong dari Saldo Tabungan BMT', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                  subtitle: Text('Jika OFF: Setor Tunai / Transfer Admin Umroh'),
+                                  value: _potongSaldoTabungan,
+                                  onChanged: (v) => setState(() => _potongSaldoTabungan = v),
+                                ),
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 48,
+                                  child: ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
+                                    onPressed: () {
+                                      final nom = int.tryParse(_nominalCtrl.text.replaceAll('.', '')) ?? 0;
+                                      final ok = widget.controller.setorTamroh(
+                                        nominal: nom,
+                                        metode: _potongSaldoTabungan ? 'Potong Tabungan BMT' : 'Transfer / Setor Admin Umroh',
+                                        potongSaldoTabungan: _potongSaldoTabungan,
+                                      );
+                                      if (!ok) {
+                                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Nominal tidak valid atau saldo tabungan BMT kurang')));
+                                        return;
+                                      }
+                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Simulasi setoran TAMROH berhasil ditambahkan!')));
+                                    },
+                                    icon: const Icon(Icons.mosque),
+                                    label: const Text('SIMULASI SETOR TAMROH', style: TextStyle(fontWeight: FontWeight.bold)),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        const Text('Mutasi Rekening TAMROH', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 8),
+                        ...widget.controller.riwayatTamroh.map((item) => Card(
+                              child: ListTile(
+                                leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.flight_takeoff, color: Color(0xFF0F6B4E))),
+                                title: Text('${item['keterangan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                subtitle: Text('${item['tanggal']} • ${item['status']}'),
+                                trailing: Text('+${widget.controller.formatRupiah(item['masuk'])}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                              ),
+                            )),
+                      ],
+                    ),
+                  );
+                },
+              );
+            }
+          }
 
           class SimpananPokokScreen extends StatelessWidget {
             final BmtController controller;
@@ -981,7 +1254,7 @@ jobs:
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Akumulasi Simpanan Pokok & Wajib', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          const Text('Simulasi Simpanan Pokok & Wajib BMT', style: TextStyle(color: Colors.white70, fontSize: 13)),
                           const SizedBox(height: 6),
                           Text(
                             controller.formatRupiah(controller.simpananPokok + controller.simpananWajib),
@@ -999,7 +1272,7 @@ jobs:
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Text('Mutasi Simpanan Anggota', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                    const Text('Ketentuan Simpanan Anggota BMT', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 10),
                     ...controller.riwayatSimpanan.map((item) => Card(
                           child: ListTile(
@@ -1081,10 +1354,10 @@ jobs:
                                     widget.controller.ajukanDeposito(nominal: nominal, tenorBulan: _tenor, nisbah: _nisbah);
                                     Navigator.pop(ctx);
                                     setState(() {});
-                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Akad disetujui & Deposito Syariah aktif!')));
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Simulasi Deposito Syariah berhasil dibuat!')));
                                   }
                                 : null,
-                            child: const Text('SETUJUI AKAD & BUKA DEPOSITO'),
+                            child: const Text('SETUJUI AKAD & SIMULASI DEPOSITO'),
                           ),
                         ),
                       ],
@@ -1107,7 +1380,7 @@ jobs:
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('Buka Simpanan Berjangka Baru', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                            const Text('Simulasi Simpanan Berjangka Baru', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                             const SizedBox(height: 12),
                             TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Penempatan (Rp)', border: OutlineInputBorder())),
                             const SizedBox(height: 12),
@@ -1140,7 +1413,7 @@ jobs:
                     const Text('Daftar Deposito Aktif', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
                     if (widget.controller.daftarDeposito.isEmpty)
-                      const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Center(child: Text('Belum ada Deposito Syariah', style: TextStyle(color: Colors.black54))))
+                      const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: Center(child: Text('Belum ada simulasi Deposito Syariah', style: TextStyle(color: Colors.black54))))
                     else
                       ...widget.controller.daftarDeposito.map((d) => Card(
                             child: ListTile(
@@ -1172,7 +1445,7 @@ jobs:
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: const Text('Penarikan Dana')),
+                appBar: AppBar(title: const Text('Penarikan & Transfer Dana')),
                 body: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
@@ -1182,7 +1455,7 @@ jobs:
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Saldo Tersedia:', style: TextStyle(fontWeight: FontWeight.w600)),
+                          const Text('Saldo Tabungan BMT:', style: TextStyle(fontWeight: FontWeight.w600)),
                           Text(widget.controller.formatRupiah(widget.controller.saldoTabungan), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0F6B4E))),
                         ],
                       ),
@@ -1210,7 +1483,7 @@ jobs:
                         onPressed: () {
                           final nominal = int.tryParse(_nominalCtrl.text) ?? 0;
                           if (!widget.controller.ajukanPenarikan(nominal: nominal, metode: _metode, tujuan: _tujuanCtrl.text.isEmpty ? 'Kantor BMT' : _tujuanCtrl.text)) {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tidak mencukupi / nominal salah')));
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan BMT tidak mencukupi / nominal salah')));
                             return;
                           }
                           _nominalCtrl.clear();
@@ -1221,92 +1494,6 @@ jobs:
                         child: const Text('AJUKAN PENARIKAN DANA'),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    ...widget.controller.riwayatPenarikan.map((r) => Card(
-                          child: ListTile(
-                            leading: const Icon(Icons.outbox, color: Color(0xFF0F6B4E)),
-                            title: Text('${r['nominal']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                            subtitle: Text('${r['metode']} (${r['tujuan']})\n${r['tanggal']} • ${r['status']}'),
-                            isThreeLine: true,
-                          ),
-                        )),
-                  ],
-                ),
-              );
-            }
-          }
-
-          class PindahBukuScreen extends StatefulWidget {
-            final BmtController controller;
-            const PindahBukuScreen({super.key, required this.controller});
-
-            @override
-            State<PindahBukuScreen> createState() => _PindahBukuScreenState();
-          }
-
-          class _PindahBukuScreenState extends State<PindahBukuScreen> {
-            final _rekCtrl = TextEditingController();
-            final _namaCtrl = TextEditingController();
-            final _nominalCtrl = TextEditingController();
-            final _catatanCtrl = TextEditingController();
-
-            @override
-            Widget build(BuildContext context) {
-              return Scaffold(
-                appBar: AppBar(title: const Text('Pindah Buku Anggota')),
-                body: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: const Color(0xFFE6F2EE), borderRadius: BorderRadius.circular(12)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('Saldo Sumber:', style: TextStyle(fontWeight: FontWeight.w600)),
-                          Text(widget.controller.formatRupiah(widget.controller.saldoTabungan), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF0F6B4E))),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(controller: _rekCtrl, decoration: const InputDecoration(labelText: 'No. Rekening / ID Anggota Tujuan', border: OutlineInputBorder())),
-                    const SizedBox(height: 12),
-                    TextField(controller: _namaCtrl, decoration: const InputDecoration(labelText: 'Nama Anggota Penerima', border: OutlineInputBorder())),
-                    const SizedBox(height: 12),
-                    TextField(controller: _nominalCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Nominal Transfer (Rp)', border: OutlineInputBorder())),
-                    const SizedBox(height: 12),
-                    TextField(controller: _catatanCtrl, decoration: const InputDecoration(labelText: 'Catatan (Opsional)', border: OutlineInputBorder())),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
-                        onPressed: () {
-                          final nominal = int.tryParse(_nominalCtrl.text) ?? 0;
-                          if (_rekCtrl.text.isEmpty || _namaCtrl.text.isEmpty || !widget.controller.ajukanPindahBuku(nominal: nominal, noRekTujuan: _rekCtrl.text, namaPenerima: _namaCtrl.text, catatan: _catatanCtrl.text)) {
-                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Periksa data penerima dan kecukupan saldo')));
-                            return;
-                          }
-                          _rekCtrl.clear();
-                          _namaCtrl.clear();
-                          _nominalCtrl.clear();
-                          _catatanCtrl.clear();
-                          setState(() {});
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pindah buku berhasil!')));
-                        },
-                        child: const Text('KIRIM PINDAH BUKU'),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    ...widget.controller.riwayatPindahBuku.map((p) => Card(
-                          child: ListTile(
-                            leading: const Icon(Icons.swap_horiz, color: Color(0xFF0F6B4E)),
-                            title: Text('${p['nominal']} -> ${p['penerima']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                            subtitle: Text('Catatan: ${p['catatan']}\n${p['tanggal']} • ${p['status']}'),
-                            isThreeLine: true,
-                          ),
-                        )),
                   ],
                 ),
               );
@@ -1360,7 +1547,7 @@ jobs:
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: Text('Pengajuan ${widget.jenisAkad}')),
+                appBar: AppBar(title: Text('Simulasi ${widget.jenisAkad}')),
                 body: ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
@@ -1436,9 +1623,9 @@ jobs:
                             tenor: _tenor,
                           );
                           Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pengajuan akad terkirim! Cek tab Transaksi.')));
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Simulasi pengajuan akad tercatat! Cek tab Transaksi.')));
                         },
-                        child: const Text('KIRIM PENGAJUAN AKAD'),
+                        child: const Text('SIMPAN SIMULASI PENGAJUAN'),
                       ),
                     ),
                   ],
@@ -1469,168 +1656,67 @@ jobs:
           }
 
           class _TransaksiListScreenState extends State<TransaksiListScreen> {
-            String _filterStatus = 'Semua';
-
             @override
             Widget build(BuildContext context) {
               return ListenableBuilder(
                 listenable: widget.controller,
                 builder: (context, _) {
-                  final listFiltered = widget.controller.daftarPembiayaan.where((trx) {
-                    if (_filterStatus == 'Semua') return true;
-                    return trx['status'].toString().contains(_filterStatus);
-                  }).toList();
-
                   return ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      const Text('Daftar Pembiayaan & Angsuran', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      const Text('Mutasi TAMROH & Simulasi Pembiayaan', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 10),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: ['Semua', 'Aktif', 'Menunggu', 'Lunas'].map((st) {
-                            final aktif = _filterStatus == st;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
-                                label: Text(st),
-                                selected: aktif,
-                                selectedColor: const Color(0xFF0F6B4E),
-                                labelStyle: TextStyle(color: aktif ? Colors.white : Colors.black87, fontSize: 12),
-                                onSelected: (_) => setState(() => _filterStatus = st),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ...listFiltered.map((trx) => Card(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            child: Padding(
-                              padding: const EdgeInsets.all(14),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text('${trx['id']}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(color: const Color(0xFFE6F2EE), borderRadius: BorderRadius.circular(8)),
-                                        child: Text('${trx['status']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text('${trx['akad']} • ${trx['keperluan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                                  const SizedBox(height: 4),
-                                  Text('Total: ${widget.controller.formatRupiah(trx['total'])} (${trx['tenor']} Bulan)'),
-                                  Text('Angsuran: ${widget.controller.formatRupiah(trx['cicilanPerBulan'])}/bln • Terbayar: ${trx['terbayarBulan']}/${trx['tenor']} bln', style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
-                                  const SizedBox(height: 10),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      OutlinedButton(
-                                        onPressed: () {
-                                          Navigator.push(context, MaterialPageRoute(builder: (_) => DetailCicilanScreen(controller: widget.controller, trx: trx)));
-                                        },
-                                        child: const Text('Jadwal Cicilan & Pelunasan', style: TextStyle(fontSize: 12)),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                      const Text('Riwayat Rekening TAMROH Anda', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
+                      const SizedBox(height: 6),
+                      ...widget.controller.riwayatTamroh.map((t) => Card(
+                            child: ListTile(
+                              leading: const CircleAvatar(backgroundColor: Color(0xFFE6F2EE), child: Icon(Icons.flight_takeoff, color: Color(0xFF0F6B4E))),
+                              title: Text('${t['keterangan']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                              subtitle: Text('${t['tanggal']} • ${t['status']}'),
+                              trailing: Text(widget.controller.formatRupiah(t['masuk']), style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                             ),
                           )),
+                      const SizedBox(height: 16),
+                      const Text('Simulasi Pengajuan Pembiayaan', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Color(0xFF0F6B4E))),
+                      const SizedBox(height: 6),
+                      if (widget.controller.daftarPembiayaan.isEmpty)
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text('Belum ada simulasi pengajuan pembiayaan. Coba pilih salah satu dari 4 akad di Beranda.', style: TextStyle(color: Colors.black54, fontSize: 12.5)),
+                          ),
+                        )
+                      else
+                        ...widget.controller.daftarPembiayaan.map((trx) => Card(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text('${trx['id']}', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(8)),
+                                          child: Text('${trx['status']}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.brown)),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text('${trx['akad']} • ${trx['keperluan']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                                    const SizedBox(height: 4),
+                                    Text('Total: ${widget.controller.formatRupiah(trx['total'])} (${trx['tenor']} Bulan)'),
+                                    Text('Angsuran: ${widget.controller.formatRupiah(trx['cicilanPerBulan'])}/bln', style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+                                  ],
+                                ),
+                              ),
+                            )),
                     ],
                   );
                 },
-              );
-            }
-          }
-
-          class DetailCicilanScreen extends StatefulWidget {
-            final BmtController controller;
-            final dynamic trx;
-            const DetailCicilanScreen({super.key, required this.controller, required this.trx});
-
-            @override
-            State<DetailCicilanScreen> createState() => _DetailCicilanScreenState();
-          }
-
-          class _DetailCicilanScreenState extends State<DetailCicilanScreen> {
-            @override
-            Widget build(BuildContext context) {
-              final int tenor = widget.trx['tenor'] as int;
-              final int terbayar = widget.trx['terbayarBulan'] as int;
-              final int cicilan = widget.trx['cicilanPerBulan'] as int;
-
-              return Scaffold(
-                appBar: AppBar(title: Text('Rincian ${widget.trx['id']}')),
-                body: ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    Card(
-                      child: ListTile(
-                        title: Text('${widget.trx['akad']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text('${widget.trx['keperluan']}\nStatus: ${widget.trx['status']}'),
-                        isThreeLine: true,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
-                            onPressed: terbayar < tenor
-                                ? () {
-                                    if (widget.controller.bayarSatuCicilan(widget.trx['id'].toString())) {
-                                      setState(() {});
-                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('1 Angsuran berhasil dibayar dari saldo tabungan!')));
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saldo tabungan tidak mencukupi!')));
-                                    }
-                                  }
-                                : null,
-                            icon: const Icon(Icons.payment, size: 18),
-                            label: const Text('BAYAR 1 CICILAN', style: TextStyle(fontSize: 12)),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD4AF37), foregroundColor: Colors.black87),
-                            onPressed: () {
-                              widget.controller.ajukanPelunasan(widget.trx['id'].toString());
-                              setState(() {});
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Permohonan pelunasan dipercepat dikirim!')));
-                            },
-                            icon: const Icon(Icons.verified, size: 18),
-                            label: const Text('LUNASI SEMUA', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    const Text('Jadwal Angsuran Bulanan', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    ...List.generate(tenor, (i) {
-                      final bulanKe = i + 1;
-                      final lunas = bulanKe <= terbayar;
-                      return Card(
-                        child: ListTile(
-                          leading: Icon(lunas ? Icons.check_circle : Icons.schedule, color: lunas ? const Color(0xFF0F6B4E) : Colors.orange),
-                          title: Text('Angsuran Bulan ke-$bulanKe'),
-                          subtitle: Text(lunas ? 'Status: Lunas Terbayar' : 'Status: Belum Jatuh Tempo'),
-                          trailing: Text(widget.controller.formatRupiah(cicilan), style: const TextStyle(fontWeight: FontWeight.bold)),
-                        ),
-                      );
-                    }),
-                  ],
-                ),
               );
             }
           }
@@ -1646,7 +1732,9 @@ jobs:
           import '../maal/baitul_maal_screens.dart';
 
           void navigasiDariPromo(BuildContext context, BmtController controller, String routeKey) {
-            if (routeKey == 'deposito') {
+            if (routeKey == 'tamroh') {
+              Navigator.push(context, MaterialPageRoute(builder: (_) => TabunganUmrohScreen(controller: controller)));
+            } else if (routeKey == 'deposito') {
               Navigator.push(context, MaterialPageRoute(builder: (_) => DepositoScreen(controller: controller)));
             } else if (routeKey == 'simpanan') {
               Navigator.push(context, MaterialPageRoute(builder: (_) => SimpananPokokScreen(controller: controller)));
@@ -1945,9 +2033,9 @@ jobs:
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Sinergi lembaga dakwah, sosial (Baitul Maal), dan keuangan mikro syariah (Baitut Tamwil) untuk kemandirian dan kesejahteraan umat.',
+                          'Komplek SDIT Ibnu Abbas Kp. Nambo RT.12/RW.06 Desa Sukasejati, Kec. Cikarang Selatan - Bekasi. Telp. 0856 9217 4201.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.black87, fontSize: 12, height: 1.4),
+                          style: TextStyle(color: Colors.black87, fontSize: 11.5, height: 1.4),
                         ),
                         const SizedBox(height: 10),
                         OutlinedButton.icon(
@@ -1975,7 +2063,7 @@ jobs:
           }
           EOF
 
-      - name: Buat Modul Profil (Dengan Filosofi Logo) & Notifikasi
+      - name: Buat Modul Profil (Dengan ID TAMROH, Filosofi Logo & Evaluasi Trial)
         run: |
           cat << 'EOF' > lib/views/profile/profile_screen.dart
           import 'package:flutter/material.dart';
@@ -2025,9 +2113,9 @@ jobs:
                   content: const Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      TextField(obscureText: true, decoration: InputDecoration(labelText: 'Kata Sandi Lama')),
+                      TextField(obscureText: true, decoration: InputDecoration(labelText: 'PIN Lama')),
                       SizedBox(height: 8),
-                      TextField(obscureText: true, decoration: InputDecoration(labelText: 'Kata Sandi Baru')),
+                      TextField(obscureText: true, decoration: InputDecoration(labelText: 'PIN Baru')),
                     ],
                   ),
                   actions: [
@@ -2035,7 +2123,7 @@ jobs:
                     ElevatedButton(
                       onPressed: () {
                         Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Kata sandi akun berhasil diubah')));
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('PIN akun berhasil diperbarui')));
                       },
                       child: const Text('Simpan'),
                     ),
@@ -2047,7 +2135,7 @@ jobs:
             @override
             Widget build(BuildContext context) {
               return ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
                 children: [
                   Container(
                     padding: const EdgeInsets.all(20),
@@ -2062,7 +2150,7 @@ jobs:
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('KARTU ANGGOTA DIGITAL', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12, letterSpacing: 1)),
+                            const Text('KARTU ANGGOTA & PESERTA TAMROH', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 11, letterSpacing: 0.6)),
                             Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
@@ -2077,9 +2165,9 @@ jobs:
                           ],
                         ),
                         const SizedBox(height: 16),
-                        Text(widget.controller.namaAnggota, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.bold)),
+                        Text(widget.controller.namaAnggota, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                         const SizedBox(height: 4),
-                        Text('ID Anggota: ${widget.controller.noAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                        Text('ID TAMROH: ${widget.controller.idPesertaTamroh} • ID BMT: ${widget.controller.noAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
                         const SizedBox(height: 12),
                         const Text('BMT Ash-Shirot Al Mustaqiem', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                         const Text(BmtController.taglineBmt, style: TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontStyle: FontStyle.italic)),
@@ -2092,19 +2180,19 @@ jobs:
                       children: [
                         ListTile(
                           leading: const Icon(Icons.verified_user, color: Color(0xFF0F6B4E)),
-                          title: const Text('Status Verifikasi (KYC)'),
+                          title: const Text('Status Akun'),
                           trailing: Text(widget.controller.statusKyc, style: const TextStyle(color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold)),
                         ),
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(Icons.badge_outlined, color: Color(0xFF0F6B4E)),
-                          title: const Text('Unit / Bagian'),
-                          subtitle: Text(widget.controller.jabatanUnit),
+                          leading: const Icon(Icons.mosque, color: Color(0xFF0F6B4E)),
+                          title: const Text('ID Peserta Tabungan Umroh (TAMROH)'),
+                          trailing: Text(widget.controller.idPesertaTamroh, style: const TextStyle(color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold)),
                         ),
                         const Divider(height: 1),
                         ListTile(
                           leading: const Icon(Icons.phone_android, color: Color(0xFF0F6B4E)),
-                          title: const Text('Nomor HP Terdaftar'),
+                          title: const Text('Kontak Layanan Yayasan / BMT'),
                           subtitle: Text(widget.controller.noHp),
                           trailing: TextButton(onPressed: _dialogUbahHp, child: const Text('Ubah')),
                         ),
@@ -2112,7 +2200,7 @@ jobs:
                         ListTile(
                           leading: const Icon(Icons.lock_reset, color: Color(0xFF0F6B4E)),
                           title: const Text('Keamanan Akun'),
-                          subtitle: const Text('Ubah Kata Sandi / PIN Transaksi'),
+                          subtitle: const Text('Ubah PIN Akses Aplikasi'),
                           trailing: const Icon(Icons.chevron_right),
                           onTap: _dialogUbahSandi,
                         ),
@@ -2167,7 +2255,7 @@ jobs:
                       style: OutlinedButton.styleFrom(foregroundColor: Colors.red, side: const BorderSide(color: Colors.red)),
                       onPressed: widget.onLogout,
                       icon: const Icon(Icons.logout),
-                      label: const Text('KELUAR AKUN'),
+                      label: const Text('GANTI PESERTA / KELUAR'),
                     ),
                   ),
                 ],
@@ -2182,7 +2270,7 @@ jobs:
             @override
             Widget build(BuildContext context) {
               return Scaffold(
-                appBar: AppBar(title: const Text('Notifikasi BMT')),
+                appBar: AppBar(title: const Text('Notifikasi & Info Trial')),
                 body: ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: controller.notifikasi.length,
@@ -2203,10 +2291,11 @@ jobs:
           }
           EOF
 
-      - name: Buat File Utama (main.dart)
+      - name: Buat File Utama (main.dart - Login 41 Peserta TAMROH & Feedback Trial)
         run: |
           cat << 'EOF' > lib/main.dart
           import 'package:flutter/material.dart';
+          import 'package:flutter/services.dart';
           import 'providers/bmt_controller.dart';
           import 'views/tabungan/tabungan_screens.dart';
           import 'views/transaksi/pembiayaan_screens.dart';
@@ -2255,8 +2344,56 @@ jobs:
           }
 
           class _LoginScreenState extends State<LoginScreen> {
-            final _idController = TextEditingController(text: 'BMT-2026-0084');
+            final _idController = TextEditingController(text: '190338');
             final _passController = TextEditingController(text: '123456');
+
+            void _pilihDaftarPesertaTrial() {
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+                builder: (ctx) => DraggableScrollableSheet(
+                  expand: false,
+                  initialChildSize: 0.65,
+                  maxChildSize: 0.9,
+                  builder: (_, scrollCtrl) => Column(
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('Pilih ID Peserta TAMROH (41 Peserta)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                      ),
+                      const Divider(height: 1),
+                      Expanded(
+                        child: ListView.builder(
+                          controller: scrollCtrl,
+                          itemCount: globalBmt.databasePesertaTamroh.length,
+                          itemBuilder: (_, i) {
+                            final p = globalBmt.databasePesertaTamroh[i];
+                            return ListTile(
+                              dense: true,
+                              leading: CircleAvatar(
+                                backgroundColor: const Color(0xFFE6F2EE),
+                                child: Text('${i + 1}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                              ),
+                              title: Text('${p['nama']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                              subtitle: Text('ID Peserta: ${p['id']}'),
+                              trailing: const Icon(Icons.login, size: 18, color: Color(0xFF0F6B4E)),
+                              onTap: () {
+                                setState(() {
+                                  _idController.text = p['id'].toString();
+                                  _passController.text = '123456';
+                                });
+                                Navigator.pop(ctx);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
 
             @override
             Widget build(BuildContext context) {
@@ -2270,6 +2407,12 @@ jobs:
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFD4AF37))),
+                            child: const Text('EDISI TRIAL • PESERTA TABUNGAN UMROH (TAMROH)', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                          ),
+                          const SizedBox(height: 14),
+                          Container(
                             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                             decoration: BoxDecoration(
                               color: Colors.white,
@@ -2279,40 +2422,72 @@ jobs:
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Image.asset('assets/images/logo_yayasan.png', height: 68),
-                                Container(width: 1.5, height: 50, margin: const EdgeInsets.symmetric(horizontal: 16), color: Colors.black12),
-                                Image.asset('assets/images/logo_bmt.png', height: 68),
+                                Image.asset('assets/images/logo_yayasan.png', height: 66),
+                                Container(width: 1.5, height: 48, margin: const EdgeInsets.symmetric(horizontal: 16), color: Colors.black12),
+                                Image.asset('assets/images/logo_bmt.png', height: 66),
                               ],
                             ),
                           ),
-                          const SizedBox(height: 18),
+                          const SizedBox(height: 16),
                           const Text('BMT Ash-Shirot Al Mustaqiem', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                           const SizedBox(height: 4),
                           const Text(
                             '"${BmtController.taglineBmt}"',
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12.2, fontStyle: FontStyle.italic, fontWeight: FontWeight.w600, color: Colors.black87),
+                            style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, fontWeight: FontWeight.w600, color: Colors.black87),
                           ),
-                          const SizedBox(height: 26),
+                          const SizedBox(height: 22),
                           TextField(
                             controller: _idController,
-                            decoration: InputDecoration(labelText: 'Nomor Anggota / No. HP', prefixIcon: const Icon(Icons.person_outline), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              labelText: 'ID Peserta TAMROH (6 Digit)',
+                              hintText: 'Contoh: 190338',
+                              prefixIcon: const Icon(Icons.badge_outlined),
+                              suffixIcon: IconButton(
+                                tooltip: 'Cari ID Peserta',
+                                icon: const Icon(Icons.list_alt, color: Color(0xFF0F6B4E)),
+                                onPressed: _pilihDaftarPesertaTrial,
+                              ),
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 14),
                           TextField(
                             controller: _passController,
                             obscureText: true,
-                            decoration: InputDecoration(labelText: 'Kata Sandi / PIN', prefixIcon: const Icon(Icons.lock_outline), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                            decoration: InputDecoration(
+                              labelText: 'PIN Trial (Default: 123456)',
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              filled: true,
+                              fillColor: Colors.white,
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 20),
                           SizedBox(
                             width: double.infinity,
                             height: 50,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                              onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainScreen())),
-                              child: const Text('MASUK', style: TextStyle(fontWeight: FontWeight.bold)),
+                              onPressed: () {
+                                final ok = globalBmt.loginPesertaTamroh(_idController.text, _passController.text);
+                                if (!ok) {
+                                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ID Peserta TAMROH tidak ditemukan. Ketuk ikon daftar di kanan kolom ID.')));
+                                  return;
+                                }
+                                Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainScreen()));
+                              },
+                              child: const Text('MASUK SEBAGAI PESERTA TAMROH', style: TextStyle(fontWeight: FontWeight.bold)),
                             ),
+                          ),
+                          const SizedBox(height: 10),
+                          TextButton.icon(
+                            onPressed: _pilihDaftarPesertaTrial,
+                            icon: const Icon(Icons.search, size: 17),
+                            label: const Text('Cek Daftar 41 ID Peserta TAMROH', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                           ),
                         ],
                       ),
@@ -2403,15 +2578,100 @@ jobs:
           class _HomeScreenState extends State<HomeScreen> {
             int _promoIndex = 0;
 
+            void _bukaDialogFeedbackTrial() {
+              final saranCtrl = TextEditingController();
+              String kategori = 'Kesesuaian Saldo TAMROH';
+              showDialog(
+                context: context,
+                builder: (ctx) => StatefulBuilder(
+                  builder: (ctx, setDlgState) => AlertDialog(
+                    title: const Text('Masukan Uji Coba (Trial)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        DropdownButtonFormField<String>(
+                          value: kategori,
+                          decoration: const InputDecoration(labelText: 'Kategori Masukan', border: OutlineInputBorder()),
+                          items: const [
+                            DropdownMenuItem(value: 'Kesesuaian Saldo TAMROH', child: Text('Kesesuaian Saldo TAMROH')),
+                            DropdownMenuItem(value: 'Usulan Fitur Baru', child: Text('Usulan Fitur Baru')),
+                            DropdownMenuItem(value: 'Kendala / Bug Aplikasi', child: Text('Kendala / Bug Aplikasi')),
+                          ],
+                          onChanged: (v) => setDlgState(() => kategori = v!),
+                        ),
+                        const SizedBox(height: 10),
+                        TextField(
+                          controller: saranCtrl,
+                          maxLines: 3,
+                          decoration: const InputDecoration(
+                            labelText: 'Tulis catatan / saran Anda',
+                            hintText: 'Contoh: Saldo sudah sesuai / Mohon tambah fitur...',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Batal')),
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F6B4E), foregroundColor: Colors.white),
+                        icon: const Icon(Icons.copy, size: 16),
+                        label: const Text('Simpan & Salin ke WA'),
+                        onPressed: () {
+                          final teks = saranCtrl.text.trim().isEmpty ? 'Saldo TAMROH sesuai & aplikasi berjalan lancar.' : saranCtrl.text.trim();
+                          globalBmt.kirimMasukanTrial(kategori, teks);
+                          final formatWa = 'Assalamu\'alaikum Admin BMT Ash-Shirot.\n'
+                              '*FEEDBACK TRIAL APLIKASI*\n'
+                              '• Nama: ${globalBmt.namaAnggota}\n'
+                              '• ID TAMROH: ${globalBmt.idPesertaTamroh}\n'
+                              '• Kategori: $kategori\n'
+                              '• Pesan: $teks';
+                          Clipboard.setData(ClipboardData(text: formatWa));
+                          Navigator.pop(ctx);
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Masukan tersimpan & teks laporan disalin! Silakan tempel (Paste) di grup WA TAMROH.')));
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
             @override
             Widget build(BuildContext context) {
               return ListenableBuilder(
                 listenable: globalBmt,
                 builder: (context, _) {
-                  final saldoText = globalBmt.sembunyikanSaldo ? 'Rp •••••••' : globalBmt.formatRupiah(globalBmt.saldoTabungan);
+                  final tamrohText = globalBmt.sembunyikanSaldo ? 'Rp •••••••' : globalBmt.formatRupiah(globalBmt.saldoTamroh);
+                  final double rasio = (globalBmt.saldoTamroh / globalBmt.targetPaketUmroh).clamp(0.0, 1.0);
+                  final String persenText = (rasio * 100).toStringAsFixed(1);
+
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 84),
                     children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF8E6),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFD4AF37)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.science_outlined, size: 18, color: Color(0xFF0F6B4E)),
+                            const SizedBox(width: 8),
+                            const Expanded(
+                              child: Text('Mode Trial TAMROH: Silakan cek saldo & beri masukan sebelum rilis umum.', style: TextStyle(fontSize: 11.2, fontWeight: FontWeight.w600, color: Colors.black87)),
+                            ),
+                            TextButton(
+                              style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8), minimumSize: Size.zero, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                              onPressed: _bukaDialogFeedbackTrial,
+                              child: const Text('Feedback', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
@@ -2425,54 +2685,53 @@ jobs:
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('Assalamu\'alaikum, ${globalBmt.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                                Expanded(
+                                  child: Text('Assalamu\'alaikum, ${globalBmt.namaAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 12.5), overflow: TextOverflow.ellipsis),
+                                ),
+                                const SizedBox(width: 6),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(color: const Color(0xFFD4AF37), borderRadius: BorderRadius.circular(6)),
-                                  child: Text(globalBmt.noAnggota, style: const TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold)),
+                                  child: Text('ID ${globalBmt.idPesertaTamroh}', style: const TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold)),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
-                            const Text('Saldo Tabungan (Baitut Tamwil)', style: TextStyle(color: Colors.white, fontSize: 13)),
+                            const Text('Saldo Tabungan Umroh (TAMROH)', style: TextStyle(color: Colors.white, fontSize: 13)),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(saldoText, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
+                                Text(tamrohText, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
                                 IconButton(
                                   icon: Icon(globalBmt.sembunyikanSaldo ? Icons.visibility_off : Icons.visibility, color: Colors.white70),
                                   onPressed: globalBmt.toggleSaldo,
                                 ),
                               ],
                             ),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(6),
+                              child: LinearProgressIndicator(
+                                value: rasio,
+                                minHeight: 6,
+                                backgroundColor: Colors.white24,
+                                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text('Progres Umroh: $persenText%', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontWeight: FontWeight.bold)),
+                                Text('Data per 10 Nov 2026', style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                              ],
+                            ),
                             const Divider(color: Colors.white24, height: 18),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('Pokok & Wajib: ${globalBmt.formatRupiah(globalBmt.simpananPokok + globalBmt.simpananWajib)}', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
-                                Text('Deposito: ${globalBmt.formatRupiah(globalBmt.saldoDeposito)}', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                Text('Tabungan BMT: ${globalBmt.formatRupiah(globalBmt.saldoTabungan)}', style: const TextStyle(color: Colors.white, fontSize: 11.5)),
+                                Text('ZISWAF: ${globalBmt.formatRupiah(globalBmt.totalKontribusiZiswaf)}', style: const TextStyle(color: Color(0xFFD4AF37), fontSize: 11.5, fontWeight: FontWeight.bold)),
                               ],
-                            ),
-                            const SizedBox(height: 10),
-                            InkWell(
-                              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LaporanMaalScreen(controller: globalBmt))),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(10)),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    const Row(
-                                      children: [
-                                        Icon(Icons.volunteer_activism, color: Color(0xFFD4AF37), size: 16),
-                                        SizedBox(width: 6),
-                                        Text('Kontribusi Baitul Maal (ZISWAF):', style: TextStyle(color: Colors.white, fontSize: 11.5)),
-                                      ],
-                                    ),
-                                    Text('${globalBmt.formatRupiah(globalBmt.totalKontribusiZiswaf)} >', style: const TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 12)),
-                                  ],
-                                ),
-                              ),
                             ),
                           ],
                         ),
@@ -2553,14 +2812,14 @@ jobs:
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
+                          _menuItem(context, Icons.flight_takeoff, 'TAMROH\n(Umroh)', () => Navigator.push(context, MaterialPageRoute(builder: (_) => TabunganUmrohScreen(controller: globalBmt))), isHighlight: true),
                           _menuItem(context, Icons.savings, 'Simpanan\nPokok', () => Navigator.push(context, MaterialPageRoute(builder: (_) => SimpananPokokScreen(controller: globalBmt)))),
                           _menuItem(context, Icons.account_balance_wallet, 'Deposito\nSyariah', () => Navigator.push(context, MaterialPageRoute(builder: (_) => DepositoScreen(controller: globalBmt)))),
-                          _menuItem(context, Icons.outbox, 'Penarikan\nDana', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PenarikanDanaScreen(controller: globalBmt)))),
-                          _menuItem(context, Icons.swap_horiz, 'Pindah\nBuku', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PindahBukuScreen(controller: globalBmt)))),
+                          _menuItem(context, Icons.outbox, 'Penarikan\n& Transfer', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PenarikanDanaScreen(controller: globalBmt)))),
                         ],
                       ),
                       const SizedBox(height: 22),
-                      const Text('Pengajuan Pembiayaan (4 Akad)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      const Text('Simulasi Pembiayaan (4 Akad)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 12),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -2577,10 +2836,10 @@ jobs:
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _menuItem(context, Icons.calculate, 'Kalkulator &\nBayar Zakat', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ZakatScreen(controller: globalBmt))), isMaal: true),
-                          _menuItem(context, Icons.volunteer_activism, 'Infak &\nSedekah', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: false))), isMaal: true),
-                          _menuItem(context, Icons.mosque, 'Wakaf\nTunai', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: true))), isMaal: true),
-                          _menuItem(context, Icons.fact_check, 'Laporan\nPenyaluran', () => Navigator.push(context, MaterialPageRoute(builder: (_) => LaporanMaalScreen(controller: globalBmt))), isMaal: true),
+                          _menuItem(context, Icons.calculate, 'Kalkulator &\nBayar Zakat', () => Navigator.push(context, MaterialPageRoute(builder: (_) => ZakatScreen(controller: globalBmt))), isHighlight: true),
+                          _menuItem(context, Icons.volunteer_activism, 'Infak &\nSedekah', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: false))), isHighlight: true),
+                          _menuItem(context, Icons.mosque, 'Wakaf\nTunai', () => Navigator.push(context, MaterialPageRoute(builder: (_) => InfakWakafScreen(controller: globalBmt, isWakaf: true))), isHighlight: true),
+                          _menuItem(context, Icons.fact_check, 'Laporan\nPenyaluran', () => Navigator.push(context, MaterialPageRoute(builder: (_) => LaporanMaalScreen(controller: globalBmt))), isHighlight: true),
                         ],
                       ),
                       const SizedBox(height: 22),
@@ -2591,7 +2850,7 @@ jobs:
                         children: [
                           _menuItem(context, Icons.storefront, 'Katalog\nProduk', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 0)))),
                           _menuItem(context, Icons.smart_toy, 'Asisten\nAI BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => BmtChatbotScreen(controller: globalBmt)))),
-                          _menuItem(context, Icons.article, 'Berita &\nInfo RAT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
+                          _menuItem(context, Icons.rate_review, 'Masukan\nTrial', _bukaDialogFeedbackTrial),
                           _menuItem(context, Icons.auto_awesome, 'Filosofi\nLogo BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FilosofiLogoScreen(controller: globalBmt)))),
                         ],
                       ),
@@ -2601,7 +2860,7 @@ jobs:
               );
             }
 
-            Widget _menuItem(BuildContext context, IconData icon, String label, VoidCallback onTap, {bool isMaal = false}) {
+            Widget _menuItem(BuildContext context, IconData icon, String label, VoidCallback onTap, {bool isHighlight = false}) {
               return InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(12),
@@ -2612,9 +2871,9 @@ jobs:
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: isMaal ? const Color(0xFFFFF8E6) : const Color(0xFFE6F2EE),
+                          color: isHighlight ? const Color(0xFFFFF8E6) : const Color(0xFFE6F2EE),
                           borderRadius: BorderRadius.circular(14),
-                          border: isMaal ? Border.all(color: const Color(0xFFD4AF37)) : null,
+                          border: isHighlight ? Border.all(color: const Color(0xFFD4AF37)) : null,
                         ),
                         child: Icon(icon, color: const Color(0xFF0F6B4E), size: 28),
                       ),
@@ -2641,7 +2900,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add lib/ pubspec.yaml
-          git diff --staged --quiet || git commit -m "Add official tagline, logo philosophy in profile, and AI BMT Chatbot"
+          git diff --staged --quiet || git commit -m "Prepare Trial Edition for 41 TAMROH participants"
           git push
 
       - name: Siapkan Java 17
@@ -2678,9 +2937,24 @@ jobs:
           flutter pub get
           flutter analyze
           flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk BMT-Ash-Shirot-Trial-v1.0.apk
 
-      - name: Upload Hasil APK
+      - name: Upload Hasil APK ke Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: BMT-Ash-Shirot-Al-Mustaqiem-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: BMT-Ash-Shirot-Trial-v1.0
+          path: BMT-Ash-Shirot-Trial-v1.0.apk
+
+      - name: Publikasikan Link Unduh Langsung di GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-trial-tamroh
+          name: "BMT Ash-Shirot Al Mustaqiem - Edisi Trial TAMROH (v1.0)"
+          body: |
+            **Edisi Uji Coba (Trial) Khusus 41 Peserta Tabungan Umroh (TAMROH) Yayasan Ash-Shiroth Al-Mustaqiem**
+            
+            **Cara Masuk:**
+            1. Unduh dan instal file `BMT-Ash-Shirot-Trial-v1.0.apk` di HP Android.
+            2. Masukkan **ID Peserta TAMROH** (6 digit sesuai laporan 10 Nov 2026) dan PIN default `123456`.
+            3. Periksa kesesuaian saldo TAMROH, coba simulasi fitur, dan ketuk **Feedback** untuk mengirim masukan.
+          files: BMT-Ash-Shirot-Trial-v1.0.apk
