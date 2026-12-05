@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../providers/bmt_controller.dart';
+import '../info/produk_info_screens.dart';
 
 class ProfileScreen extends StatefulWidget {
   final BmtController controller;
@@ -87,9 +88,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
                     child: Row(
                       children: [
-                        Image.asset('assets/images/logo_yayasan.png', height: 26),
+                        Image.asset('assets/images/logo_yayasan.png', height: 28),
                         const SizedBox(width: 6),
-                        Image.asset('assets/images/logo_bmt.png', height: 26),
+                        Image.asset('assets/images/logo_bmt.png', height: 28),
                       ],
                     ),
                   ),
@@ -100,11 +101,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 4),
               Text('ID Anggota: ${widget.controller.noAnggota}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
               const SizedBox(height: 12),
-              const Text('BMT Ash-Shirot Al Mustaqiem', style: TextStyle(color: Colors.white, fontSize: 12)),
+              const Text('BMT Ash-Shirot Al Mustaqiem', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+              const Text(BmtController.taglineBmt, style: TextStyle(color: Color(0xFFD4AF37), fontSize: 11, fontStyle: FontStyle.italic)),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         Card(
           child: Column(
             children: [
@@ -137,7 +139,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        Card(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: Color(0xFFD4AF37))),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Image.asset('assets/images/logo_bmt.png', height: 42),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Filosofi Logo BMT Ash-Shirot', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F6B4E))),
+                          Text('"${BmtController.taglineBmt}"', style: TextStyle(fontSize: 11.5, fontStyle: FontStyle.italic, color: Colors.black87)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(height: 18),
+                const Text(
+                  'Memadukan Bintang Segi Delapan (pilar Maal & Tamwil), Mihrab (landasan syariah), Panah Emas (pertumbuhan ekonomi halal), dan Jalur Lurus menuju gerbang (Ash-Shiroth Al-Mustaqiem).',
+                  style: TextStyle(fontSize: 12.2, color: Colors.black87, height: 1.4),
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FilosofiLogoScreen(controller: widget.controller))),
+                    icon: const Icon(Icons.menu_book, size: 16),
+                    label: const Text('Selengkapnya >', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
         SizedBox(
           height: 48,
           child: OutlinedButton.icon(

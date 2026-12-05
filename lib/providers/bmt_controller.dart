@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class BmtController extends ChangeNotifier {
+  static const String taglineBmt = "Menjaga Amanah Umat, Menguatkan Kemandirian Ekonomi.";
+
   String namaAnggota = "Prihatin Purwadi";
   String noAnggota = "BMT-2026-0084";
   String jabatanUnit = "Section Head - PSP Engineering";
@@ -13,6 +15,29 @@ class BmtController extends ChangeNotifier {
   int simpananWajib = 1200000;
   int saldoDeposito = 0;
   int totalKontribusiZiswaf = 350000;
+
+  final List<dynamic> filosofiLogoItems = [
+    {
+      'judul': 'Bintang Segi Delapan (Rub el Hizb) Berbingkai Ganda',
+      'makna': 'Melambangkan identitas keislaman dan jangkauan manfaat ke delapan penjuru. Bingkai ganda hijau-emas mencerminkan dua pilar utama lembaga: Baitul Maal (sosial/ZISWAF) dan Baitut Tamwil (usaha produktif/simpan-pinjam syariah).',
+    },
+    {
+      'judul': 'Lengkungan Mihrab / Kubah Masjid',
+      'makna': 'Berada di jantung simbol sebagai pusat orientasi spiritual, menegaskan bahwa seluruh aktivitas keuangan dan pengelolaan dana berpijak pada prinsip syariah, kejujuran, serta amanah.',
+    },
+    {
+      'judul': 'Garis Grafik & Panah Menanjak (Emas)',
+      'makna': 'Menembus ke arah kanan atas sebagai representasi pertumbuhan ekonomi anggota yang sehat, peningkatan kesejahteraan umat, dan kemajuan usaha berkelanjutan tanpa riba.',
+    },
+    {
+      'judul': 'Jalur Perspektif Lurus (Ash-Shiroth Al-Mustaqiem)',
+      'makna': 'Bentuk jalan lurus yang mengarah ke dalam gerbang mihrab menggambarkan makna nama lembaga secara harfiah: meniti jalan yang lurus dalam bermuamalah secara halal dan transparan.',
+    },
+    {
+      'judul': 'Perpaduan Warna Hijau Tua & Emas',
+      'makna': 'Hijau tua melambangkan keteduhan, keberkahan, stabilitas, dan pertumbuhan; sedangkan emas melambangkan kemuliaan, kepercayaan (trust), kualitas layanan, dan kemakmuran bersama.',
+    },
+  ];
 
   final List<dynamic> riwayatZiswaf = [
     {'jenis': 'Infak & Sedekah', 'program': 'Jumat Berkah & Santunan Yatim', 'nominal': 150000, 'tanggal': '28 Nov 2026', 'metode': 'Potong Saldo Tabungan'},
@@ -179,6 +204,87 @@ class BmtController extends ChangeNotifier {
 
   void tambahNotif(String judul, String pesan) {
     notifikasi.insert(0, {'judul': judul, 'pesan': pesan, 'waktu': 'Baru saja', 'dibaca': false});
+  }
+
+  String jawabAiBmt(String pertanyaan) {
+    final q = pertanyaan.toLowerCase().trim();
+
+    if (q.contains('saldo') || q.contains('tabungan') || q.contains('rekening') || q.contains('simpanan saya')) {
+      final totalSimpanan = simpananPokok + simpananWajib;
+      return 'Assalamu\'alaikum $namaAnggota ($noAnggota).\n\n'
+          'Berikut ringkasan dana Anda saat ini:\n'
+          '• Saldo Tabungan (Tamwil): ${formatRupiah(saldoTabungan)}\n'
+          '• Simpanan Pokok & Wajib: ${formatRupiah(totalSimpanan)}\n'
+          '• Deposito Syariah: ${formatRupiah(saldoDeposito)}\n'
+          '• Kontribusi ZISWAF (Maal): ${formatRupiah(totalKontribusiZiswaf)}';
+    }
+
+    if (q.contains('deposito') || q.contains('nisbah') || q.contains('bagi hasil')) {
+      return 'Deposito Syariah BMT Ash-Shirot menggunakan akad Mudharabah Mutlaqah (bebas riba):\n\n'
+          '• Minimal penempatan: Rp 500.000\n'
+          '• Tenor 3 Bulan: Nisbah 60% Anggota : 40% BMT\n'
+          '• Tenor 6 Bulan: Nisbah 65% Anggota : 35% BMT\n'
+          '• Tenor 12 Bulan: Nisbah 70% Anggota : 30% BMT\n\n'
+          'Anda dapat membukanya langsung melalui menu "Deposito Syariah" di Beranda.';
+    }
+
+    if (q.contains('akad') || q.contains('pinjam') || q.contains('pembiayaan') || q.contains('murabahah') || q.contains('qardh') || q.contains('mudharabah') || q.contains('ijarah')) {
+      return 'BMT Ash-Shirot Al Mustaqiem menyediakan 4 akad pembiayaan syariah:\n\n'
+          '1. Qardhul Hasan (Hutang Kebajikan): Pinjaman talangan 0% margin/bunga, pengembalian murni sesuai pokok.\n'
+          '2. Murabahah (Jual Beli): Pengadaan barang/kendaraan dengan harga pokok + margin tetap yang disepakati di awal.\n'
+          '3. Mudharabah (Modal Usaha): Permodalan usaha UMKM dengan sistem bagi hasil sesuai keuntungan.\n'
+          '4. Ijarah (Jasa/Sewa): Pembiayaan manfaat jasa pendidikan, kesehatan, atau sewa tempat dengan imbalan ujrah.\n\n'
+          'Pilih salah satu ikon akad di Beranda untuk melihat simulasi angsuran otomatis.';
+    }
+
+    if (q.contains('angsuran') || q.contains('cicilan') || q.contains('lunas') || q.contains('tagihan')) {
+      if (daftarPembiayaan.isEmpty) {
+        return 'Saat ini Anda belum memiliki fasilitas pembiayaan aktif.';
+      }
+      final p = daftarPembiayaan.first;
+      return 'Status pembiayaan terbaru Anda (${p['id']}):\n'
+          '• Akad: ${p['akad']}\n'
+          '• Keperluan: ${p['keperluan']}\n'
+          '• Angsuran: ${formatRupiah(p['cicilanPerBulan'])} / bulan\n'
+          '• Progres: ${p['terbayarBulan']} dari ${p['tenor']} bulan (${p['status']})\n\n'
+          'Anda bisa membayar cicilan atau mengajukan pelunasan melalui tab "Transaksi".';
+    }
+
+    if (q.contains('zakat') || q.contains('infak') || q.contains('sedekah') || q.contains('wakaf') || q.contains('maal') || q.contains('nisab')) {
+      return 'Dana Baitul Maal dikelola terpisah 100% dari kas bisnis koperasi dan disalurkan untuk beasiswa yatim, santunan dhuafa, serta dana kebajikan:\n\n'
+          '• Zakat Penghasilan: 2,5% jika penghasilan mencapai nisab (setara Rp 7.140.000/bulan).\n'
+          '• Infak, Sedekah & Wakaf Tunai: Bebas nominal, dapat memotong langsung saldo tabungan.\n\n'
+          'Silakan gunakan menu "Kalkulator & Bayar Zakat" atau "Infak & Sedekah" di Beranda.';
+    }
+
+    if (q.contains('simpanan pokok') || q.contains('simpanan wajib') || q.contains('syarat anggota') || q.contains('daftar')) {
+      return 'Ketentuan Simpanan Dasar Anggota BMT Ash-Shirot Al Mustaqiem:\n\n'
+          '• Simpanan Pokok: Rp 500.000 (dibayarkan 1x saat pendaftaran anggota).\n'
+          '• Simpanan Wajib: Rp 100.000 (disetorkan rutin setiap bulan).\n'
+          '• Anggota aktif berhak mendapatkan Sisa Hasil Usaha (SHU) tahunan sesuai partisipasi transaksi.';
+    }
+
+    if (q.contains('filosofi') || q.contains('logo') || q.contains('tagline') || q.contains('arti')) {
+      return 'Tagline BMT Ash-Shiroth Al-Mustaqiem:\n'
+          '"$taglineBmt"\n\n'
+          'Simbol logo memadukan Bintang Segi Delapan (pilar Maal & Tamwil), Mihrab (landasan syariah), Panah Emas (pertumbuhan ekonomi halal), dan Jalur Lurus menuju gerbang (Ash-Shiroth Al-Mustaqiem). Detail lengkapnya tersedia di menu Profil > Filosofi Logo.';
+    }
+
+    if (q.contains('rat') || q.contains('jadwal') || q.contains('kantor') || q.contains('admin') || q.contains('kontak')) {
+      return 'Informasi Kelembagaan BMT Ash-Shirot Al Mustaqiem:\n\n'
+          '• Rapat Anggota Tahunan (RAT) Buku 2026 dijadwalkan pada pekan ketiga Januari 2027.\n'
+          '• BMT beroperasi di bawah naungan Yayasan Ash-Shirot Al-Mustaqiem.\n'
+          '• Layanan pencairan tunai dan konsultasi akad dilayani setiap hari kerja pukul 08.00–16.00 WIB.';
+    }
+
+    return 'Terima kasih atas pertanyaan Anda. Saya adalah Asisten Virtual BMT Ash-Shirot Al Mustaqiem.\n\n'
+        'Saya siap membantu menjelaskan:\n'
+        '• Cek ringkasan saldo & simpanan Anda\n'
+        '• Simulasi & syarat 4 akad pembiayaan (Qardh, Murabahah, Mudharabah, Ijarah)\n'
+        '• Nisbah Deposito Syariah\n'
+        '• Perhitungan Zakat, Infak & Wakaf (Baitul Maal)\n'
+        '• Filosofi logo, tagline, dan jadwal RAT\n\n'
+        'Silakan ketik topik yang ingin Anda tanyakan!';
   }
 
   bool salurkanZiswaf({

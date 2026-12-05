@@ -84,6 +84,87 @@ class DetailPromoScreen extends StatelessWidget {
   }
 }
 
+class FilosofiLogoScreen extends StatelessWidget {
+  final BmtController controller;
+  const FilosofiLogoScreen({super.key, required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Arti & Filosofi Logo BMT')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFF0F6B4E), width: 1.2),
+            ),
+            child: Column(
+              children: [
+                Image.asset('assets/images/logo_bmt.png', height: 120),
+                const SizedBox(height: 12),
+                const Text('BMT ASH-SHIROTH AL-MUSTAQIEM', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: const Color(0xFFFFF8E6), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFD4AF37))),
+                  child: const Text(
+                    '"${BmtController.taglineBmt}"',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12.5, fontStyle: FontStyle.italic, fontWeight: FontWeight.w700, color: Color(0xFF0F6B4E)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: const Color(0xFF0F6B4E), borderRadius: BorderRadius.circular(14)),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Filosofi Utama', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.bold, fontSize: 13.5)),
+                SizedBox(height: 4),
+                Text(
+                  'Kemandirian dan pertumbuhan ekonomi umat (panah emas) hanya akan kokoh dan penuh berkah apabila dibangun di atas fondasi nilai-nilai syariah (mihrab) dan ditempuh melalui jalan muamalah yang lurus, jujur, serta amanah.',
+                  style: TextStyle(color: Colors.white, fontSize: 12.5, height: 1.45),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text('Makna Setiap Elemen Simbol', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          ...controller.filosofiLogoItems.map((item) => Card(
+                margin: const EdgeInsets.only(bottom: 10),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.auto_awesome, size: 17, color: Color(0xFFD4AF37)),
+                          const SizedBox(width: 6),
+                          Expanded(child: Text('${item['judul']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5, color: Color(0xFF0F6B4E)))),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text('${item['makna']}', style: const TextStyle(fontSize: 12.5, color: Colors.black87, height: 1.4)),
+                    ],
+                  ),
+                ),
+              )),
+        ],
+      ),
+    );
+  }
+}
+
 class KatalogProdukInfoScreen extends StatefulWidget {
   final BmtController controller;
   final int initialTab;
@@ -208,18 +289,31 @@ class _KatalogProdukInfoScreenState extends State<KatalogProdukInfoScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset('assets/images/logo_yayasan.png', height: 58),
-                  const SizedBox(width: 20),
-                  Image.asset('assets/images/logo_bmt.png', height: 58),
+                  Image.asset('assets/images/logo_yayasan.png', height: 64),
+                  const SizedBox(width: 22),
+                  Image.asset('assets/images/logo_bmt.png', height: 64),
                 ],
               ),
               const SizedBox(height: 12),
               const Text('Yayasan & BMT Ash-Shirot Al-Mustaqiem', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF0F6B4E), fontWeight: FontWeight.bold, fontSize: 14.5)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
+              const Text(
+                '"${BmtController.taglineBmt}"',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFF0F6B4E), fontStyle: FontStyle.italic, fontWeight: FontWeight.w600, fontSize: 12),
+              ),
+              const SizedBox(height: 8),
               const Text(
                 'Sinergi lembaga dakwah, sosial (Baitul Maal), dan keuangan mikro syariah (Baitut Tamwil) untuk kemandirian dan kesejahteraan umat.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black87, fontSize: 12, height: 1.4),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF0F6B4E), side: const BorderSide(color: Color(0xFF0F6B4E))),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FilosofiLogoScreen(controller: widget.controller))),
+                icon: const Icon(Icons.auto_awesome, size: 16),
+                label: const Text('Baca Arti & Filosofi Logo', style: TextStyle(fontSize: 12)),
               ),
             ],
           ),

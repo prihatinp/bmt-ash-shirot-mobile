@@ -5,6 +5,7 @@ import 'views/transaksi/pembiayaan_screens.dart';
 import 'views/profile/profile_screen.dart';
 import 'views/info/produk_info_screens.dart';
 import 'views/maal/baitul_maal_screens.dart';
+import 'views/chat/bmt_chatbot_screen.dart';
 
 final BmtController globalBmt = BmtController();
 
@@ -79,8 +80,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 18),
                 const Text('BMT Ash-Shirot Al Mustaqiem', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F6B4E))),
                 const SizedBox(height: 4),
-                const Text('Baitul Maal wat Tamwil • Ekonomi & Sosial Umat', style: TextStyle(fontSize: 12.5, color: Colors.black54)),
-                const SizedBox(height: 28),
+                const Text(
+                  '"${BmtController.taglineBmt}"',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12.2, fontStyle: FontStyle.italic, fontWeight: FontWeight.w600, color: Colors.black87),
+                ),
+                const SizedBox(height: 26),
                 TextField(
                   controller: _idController,
                   decoration: InputDecoration(labelText: 'Nomor Anggota / No. HP', prefixIcon: const Icon(Icons.person_outline), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
@@ -157,6 +162,15 @@ class _MainScreenState extends State<MainScreen> {
         ],
       ),
       body: pages[_selectedIndex],
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xFF0F6B4E),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.smart_toy_outlined, color: Color(0xFFD4AF37)),
+        label: const Text('Tanya AI BMT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+        onPressed: () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => BmtChatbotScreen(controller: globalBmt)));
+        },
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (idx) => setState(() => _selectedIndex = idx),
@@ -188,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) {
         final saldoText = globalBmt.sembunyikanSaldo ? 'Rp •••••••' : globalBmt.formatRupiah(globalBmt.saldoTabungan);
         return ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 84),
           children: [
             Container(
               padding: const EdgeInsets.all(18),
@@ -368,9 +382,9 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _menuItem(context, Icons.storefront, 'Katalog\nProduk', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 0)))),
-                _menuItem(context, Icons.campaign, 'Promo &\nProgram', () => Navigator.push(context, MaterialPageRoute(builder: (_) => DetailPromoScreen(controller: globalBmt, promo: globalBmt.promoBanner[0])))),
+                _menuItem(context, Icons.smart_toy, 'Asisten\nAI BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => BmtChatbotScreen(controller: globalBmt)))),
                 _menuItem(context, Icons.article, 'Berita &\nInfo RAT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
-                _menuItem(context, Icons.support_agent, 'Profil &\nYayasan', () => Navigator.push(context, MaterialPageRoute(builder: (_) => KatalogProdukInfoScreen(controller: globalBmt, initialTab: 1)))),
+                _menuItem(context, Icons.auto_awesome, 'Filosofi\nLogo BMT', () => Navigator.push(context, MaterialPageRoute(builder: (_) => FilosofiLogoScreen(controller: globalBmt)))),
               ],
             ),
           ],
