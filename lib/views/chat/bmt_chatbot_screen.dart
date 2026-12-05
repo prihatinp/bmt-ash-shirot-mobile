@@ -13,7 +13,7 @@ class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
   final _msgCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
 
-  final _messages = >[];
+  final List _messages = List.empty(growable: true);
 
   @override
   void initState() {
@@ -25,7 +25,7 @@ class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
     });
   }
 
-  final _pertanyaanCepat = <String>[
+  final List _pertanyaanCepat = [
     'Cek saldo TAMROH saya',
     'Panduan uji coba (Trial)',
     'Apa saja 4 akad pembiayaan?',
@@ -146,7 +146,7 @@ class _BmtChatbotScreenState extends State<BmtChatbotScreen> {
               itemCount: _pertanyaanCepat.length,
               separatorBuilder: (_, __) => const SizedBox(width: 6),
               itemBuilder: (context, idx) {
-                final q = _pertanyaanCepat[idx];
+                final q = '${_pertanyaanCepat[idx]}';
                 return ActionChip(
                   backgroundColor: const Color(0xFFE6F2EE),
                   side: const BorderSide(color: Color(0xFF0F6B4E), width: 0.7),

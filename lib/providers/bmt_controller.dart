@@ -1,11 +1,10 @@
-import 'dart:core';
 import 'package:flutter/material.dart';
 
 class BmtController extends ChangeNotifier {
   static const String taglineBmt = "Menjaga Amanah Umat, Menguatkan Kemandirian Ekonomi.";
   static const String versiTrial = "v1.0.0-Trial (41 Peserta TAMROH)";
 
-  final databasePesertaTamroh = >[
+  final List databasePesertaTamroh = [
     {'id': '190301', 'nama': 'ABDILAH ADI MARDANI', 'saldo': 8500000, 'masuk': 0},
     {'id': '190304', 'nama': 'AJAT SUDRAJAT', 'saldo': 800000, 'masuk': 0},
     {'id': '190305', 'nama': 'ALI TIYONO', 'saldo': 3500000, 'masuk': 0},
@@ -68,14 +67,14 @@ class BmtController extends ChangeNotifier {
   int totalPesertaTamrohYayasan = 41;
   int totalKontribusiZiswaf = 0;
 
-  final riwayatTamroh = >[];
-  final masukanTrial = >[];
+  final List riwayatTamroh = List.empty(growable: true);
+  final List masukanTrial = List.empty(growable: true);
 
   BmtController() {
     _muatDataPeserta(databasePesertaTamroh.firstWhere((e) => e['id'] == '190338'));
   }
 
-  void _muatDataPeserta(Map<String, dynamic> p) {
+  void _muatDataPeserta(dynamic p) {
     idPesertaTamroh = p['id'].toString();
     namaAnggota = p['nama'].toString();
     noAnggota = "BMT-$idPesertaTamroh";
@@ -146,7 +145,7 @@ class BmtController extends ChangeNotifier {
     notifyListeners();
   }
 
-  final filosofiLogoItems = >[
+  final List filosofiLogoItems = [
     {
       'judul': 'Bintang Segi Delapan (Rub el Hizb) Berbingkai Ganda',
       'makna': 'Melambangkan identitas keislaman dan jangkauan manfaat ke delapan penjuru. Bingkai ganda hijau-emas mencerminkan dua pilar utama lembaga: Baitul Maal (sosial/ZISWAF) dan Baitut Tamwil (usaha produktif/simpan-pinjam syariah).',
@@ -169,9 +168,9 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final riwayatZiswaf = >[];
+  final List riwayatZiswaf = List.empty(growable: true);
 
-  final laporanPenyaluranMaal = >[
+  final List laporanPenyaluranMaal = [
     {
       'judul': 'Beasiswa Pendidikan Anak Yatim & Dhuafa',
       'tanggal': '01 Des 2026',
@@ -195,7 +194,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final promoBanner = >[
+  final List promoBanner = [
     {
       'judul': 'TAMROH - Tabungan Umroh Berencana',
       'subjudul': '41 Peserta Aktif Yayasan Ash-Shiroth. Cek saldo & progres umroh Anda!',
@@ -225,7 +224,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final katalogProduk = >[
+  final List katalogProduk = [
     {
       'nama': 'TAMROH (Tabungan Umroh Yayasan & BMT)',
       'kategori': 'Tamwil (Simpanan Berencana)',
@@ -268,7 +267,7 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final infoBeritaBmt = >[
+  final List infoBeritaBmt = [
     {
       'judul': 'Uji Coba (Trial) Aplikasi BMT untuk 41 Peserta TAMROH',
       'tanggal': '06 Des 2026',
@@ -286,17 +285,17 @@ class BmtController extends ChangeNotifier {
     },
   ];
 
-  final notifikasi = >[];
+  final List notifikasi = List.empty(growable: true);
 
-  final riwayatSimpanan = >[
+  final List riwayatSimpanan = [
     {'jenis': 'Simpanan Pokok', 'tanggal': '01 Jan 2026', 'keterangan': 'Setoran Awal Keanggotaan', 'nominal': 500000, 'status': 'Simulasi Trial'},
     {'jenis': 'Simpanan Wajib', 'tanggal': '01 Des 2026', 'keterangan': 'Iuran Wajib Bulanan', 'nominal': 100000, 'status': 'Simulasi Trial'},
   ];
 
-  final daftarDeposito = >[];
-  final riwayatPenarikan = >[];
-  final riwayatPindahBuku = >[];
-  final daftarPembiayaan = >[];
+  final List daftarDeposito = List.empty(growable: true);
+  final List riwayatPenarikan = List.empty(growable: true);
+  final List riwayatPindahBuku = List.empty(growable: true);
+  final List daftarPembiayaan = List.empty(growable: true);
 
   void toggleSaldo() {
     sembunyikanSaldo = !sembunyikanSaldo;
