@@ -25,17 +25,29 @@ jobs:
           cp logo_bmt.png assets/images/logo_bmt.png
           cp logo_yayasan.png assets/images/logo_yayasan.png
 
-          python3 -c '
-          with open("pubspec.yaml", "r", encoding="utf-8") as f:
-              pub = f.read()
-          if "assets/images/" not in pub:
-              if "flutter:" in pub:
-                  pub = pub.replace("flutter:\n", "flutter:\n  assets:\n    - assets/images/\n", 1)
-              else:
-                  pub += "\nflutter:\n  assets:\n    - assets/images/\n"
-              with open("pubspec.yaml", "w", encoding="utf-8") as f:
-                  f.write(pub)
-          '
+          cat << 'EOF' > pubspec.yaml
+          name: bmt_ash_shirot
+          description: Aplikasi Mobile BMT Ash-Shirot Al Mustaqiem
+          publish_to: 'none'
+          version: 1.0.0+1
+
+          environment:
+            sdk: '>=3.2.0 <4.0.0'
+
+          dependencies:
+            flutter:
+              sdk: flutter
+
+          dev_dependencies:
+            flutter_test:
+              sdk: flutter
+            flutter_lints: ^3.0.0
+
+          flutter:
+            uses-material-design: true
+            assets:
+              - assets/images/
+          EOF
 
       - name: Buat File State Management (Maal & Tamwil)
         run: |
@@ -50,13 +62,10 @@ jobs:
             String noHp = "0812-8899-4455";
             bool sembunyikanSaldo = false;
 
-            // Kantong Dana 1: BAITUT TAMWIL (Bisnis / Kopsyar)
             int saldoTabungan = 4750000;
             int simpananPokok = 500000;
             int simpananWajib = 1200000;
             int saldoDeposito = 0;
-
-            // Kantong Dana 2: BAITUL MAAL (ZISWAF & Sosial - Terpisah)
             int totalKontribusiZiswaf = 350000;
 
             final List> riwayatZiswaf = [
