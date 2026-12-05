@@ -8,13 +8,10 @@ class BmtController extends ChangeNotifier {
   String noHp = "0812-8899-4455";
   bool sembunyikanSaldo = false;
 
-  // Kantong Dana 1: BAITUT TAMWIL (Bisnis / Kopsyar)
   int saldoTabungan = 4750000;
   int simpananPokok = 500000;
   int simpananWajib = 1200000;
   int saldoDeposito = 0;
-
-  // Kantong Dana 2: BAITUL MAAL (ZISWAF & Sosial - Terpisah)
   int totalKontribusiZiswaf = 350000;
 
   final List> riwayatZiswaf = [
